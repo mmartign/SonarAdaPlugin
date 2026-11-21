@@ -77,7 +77,7 @@ class AdaLangAnalyzerSensorTest {
   @Test
   void importsARealConsoleReportWhereBothToolsProveTheAddition(@TempDir Path projectDirectory)
     throws IOException {
-    // The complete output of AdaLang Analyzer 1.17.1 run with --verify -v --gnatprove-log on the
+    // The complete output of AdaLang Analyzer 1.17.2 run with --verify -v --gnatprove-log on the
     // analyzer's own tests/gnatprove_import fixture, with the checkout directory shortened.
     Files.write(projectDirectory.resolve("adalang.txt"), readResource("adalanganalyzer/gnatprove-import-console-output.txt"));
 
@@ -101,7 +101,7 @@ class AdaLangAnalyzerSensorTest {
 
   @Test
   void importsTheLengthChecksOfARealConsoleReport(@TempDir Path projectDirectory) throws IOException {
-    // The complete output of AdaLang Analyzer 1.17.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.17.2 run with --verify -v on the analyzer's own
     // tests/verification_length_check_state.adb, with the checkout directory shortened.
     Files.write(projectDirectory.resolve("adalang.txt"), readResource("adalanganalyzer/length-check-console-output.txt"));
 
@@ -135,7 +135,7 @@ class AdaLangAnalyzerSensorTest {
 
   @Test
   void importsTheReadsOfAnOutActualItsCalleeMayNotHaveWritten(@TempDir Path projectDirectory) throws IOException {
-    // The complete text output and --format=json report of AdaLang Analyzer 1.17.1 run with
+    // The complete text output and --format=json report of AdaLang Analyzer 1.17.2 run with
     // --verify on the analyzer's own tests/verification_fp117_unwritten_out.adb, the text with
     // the checkout directory shortened. Up to 1.8.4 the four reads were proved safe, and so
     // were no issue: an out actual was taken to be initialized after a call whose callee has a
@@ -192,7 +192,7 @@ class AdaLangAnalyzerSensorTest {
 
   @Test
   void importsAComponentReadInTwoElementsOfAnArray(@TempDir Path projectDirectory) throws IOException {
-    // The complete text output and --format=json report of AdaLang Analyzer 1.17.1 run with
+    // The complete text output and --format=json report of AdaLang Analyzer 1.17.2 run with
     // --verify on the analyzer's own tests/verification_fp119_element_component.ads and .adb,
     // the text with the checkout directory shortened. Up to 1.8.5 the assertion and the division
     // were proved safe, and so were no issue: a component was one value for every element of
@@ -244,7 +244,7 @@ class AdaLangAnalyzerSensorTest {
 
   @Test
   void importsTheReadsOfAnAliasedParameterChangedWithoutItsName(@TempDir Path projectDirectory) throws IOException {
-    // The complete text output and --format=json report of AdaLang Analyzer 1.17.1 run with
+    // The complete text output and --format=json report of AdaLang Analyzer 1.17.2 run with
     // --verify on the analyzer's own tests/verification_fp121_aliased_parameter.ads and .adb, the
     // text with the checkout directory shortened. Up to 1.8.8 the four obligations were proved
     // safe, and so were no issue: an aliased parameter was taken to change only by its own name.
@@ -293,7 +293,7 @@ class AdaLangAnalyzerSensorTest {
 
   @Test
   void importsTheItemOfAReadAttributeAsWritten(@TempDir Path projectDirectory) throws IOException {
-    // The complete text output and --format=json report of AdaLang Analyzer 1.17.1 run with
+    // The complete text output and --format=json report of AdaLang Analyzer 1.17.2 run with
     // --verify on the analyzer's own tests/verification_fp122_read_item.adb, the text with the
     // checkout directory shortened: a procedure that gives its out parameter Item to
     // Character'Read and its out parameter Twice, never assigned, to Character'Write. Up to 1.8.8
@@ -305,16 +305,15 @@ class AdaLangAnalyzerSensorTest {
     List<SavedIssue> fromText = importReport(projectDirectory, "adalang.txt", "tests/verification_fp122_read_item.adb");
     List<SavedIssue> fromJson = importReport(projectDirectory, "adalang.json", "tests/verification_fp122_read_item.adb");
 
-    // Two findings, the definite error and the two unproved obligations. Nothing is on the line of
+    // Two findings, the definite error and the unproved obligation. Nothing is on the line of
     // 'Read, and Uninitialized_Output is only on Twice. What 'Write reads is an error, and the
-    // exit of each out parameter is not proved.
+    // exit of Twice is not proved; that of Item is, since 1.17.2, for 'Read gives Item a value.
     assertThat(fromJson)
       .extracting(issue -> issue.primary().range(), SavedIssue::ruleId, SavedIssue::severity)
       .containsExactly(
         org.assertj.core.groups.Tuple.tuple("9:3", "Uninitialized_Output", Severity.CRITICAL),
         org.assertj.core.groups.Tuple.tuple("6:10", "Missing_Depends_Contract", Severity.MAJOR),
         org.assertj.core.groups.Tuple.tuple("12:26", "proof-obligation:initialization-check", Severity.CRITICAL),
-        org.assertj.core.groups.Tuple.tuple("8:3", "proof-obligation:initialization-check", Severity.MAJOR),
         org.assertj.core.groups.Tuple.tuple("9:3", "proof-obligation:initialization-check", Severity.MAJOR));
     assertThat(fromJson)
       .filteredOn(issue -> issue.ruleId().equals("proof-obligation:initialization-check")

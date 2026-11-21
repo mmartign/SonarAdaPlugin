@@ -24,9 +24,9 @@ Violations    : 2
 
 Proof obligations (bounded scalar verification; unsupported boundaries are explicit):
   Total : 5
-  proved-safe : 2
+  proved-safe : 3
   definite-error : 1
-  unproved : 2
+  unproved : 1
   Details:
     /checkout/tests/verification_fp122_read_item.adb:11:20 [initialization-check] proved-safe
       method: flow-analysis
@@ -40,10 +40,10 @@ Proof obligations (bounded scalar verification; unsupported boundaries are expli
       method: flow-analysis
       why: object is uninitialized on every incoming path
       evidence: initialization => false
-    /checkout/tests/verification_fp122_read_item.adb:8:4 [initialization-check] unproved
+    /checkout/tests/verification_fp122_read_item.adb:8:4 [initialization-check] proved-safe
       method: flow-analysis
-      why: out parameter is not established as initialized at the normal exit
-      imprecision: some path to the exit does not assign the whole parameter
+      why: out parameter is initialized at every represented normal exit
+      evidence: initialization => true
     /checkout/tests/verification_fp122_read_item.adb:9:4 [initialization-check] unproved
       method: flow-analysis
       why: out parameter is not established as initialized at the normal exit

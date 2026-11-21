@@ -9,6 +9,41 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.2 - 2026-11-21
+
+Aligned with AdaLang Analyzer 1.17.2, the first released with archives of
+the analyzer and its solvers, which also fixes what running it on 35 Alire
+crates showed. The report formats, the rules and the command line are
+those of 1.17.1, and the plugin reads them with no change. On the
+analyzer's benchmark corpora run with `--verify` the issues on obligations
+go from 26,567 to 26,650: 106 open and 23 close.
+
+- **106 issues open.** The analyzer now has an `initialization-check` at
+  each target name, `@`, which reads the target of its assignment and was
+  not checked: 335 such obligations on AWS and 4 on CoAP-SPARK, of which
+  106 on AWS are unproved. Where the target has no value on any path the
+  obligation is a definite error, of high severity; the corpora have none.
+- **23 issues close.** 18 unproved `initialization-check` obligations are
+  gone, raised where nothing is read: at the object a renaming names, at
+  an argument of a pragma such as `pragma Unreferenced`, at the name of a
+  formal in a named association, at the object of a view conversion given
+  as an `out` actual, and at an `out` actual of a call through an access
+  value. 5 are proved: the item of `T'Read` and the object of a view
+  conversion given as an `out` actual have a value after the call.
+- **Fewer findings, all of them false.** On the corpora 54 findings close
+  (each read in the sources): `Dead_Store` (17) and
+  `Overwritten_Assignment` (3), the value of a call made for its effect or
+  one a target name reads; `Use_After_Free` (14) and `Double_Free` (8), a
+  use or a second free the Free does not reach, or of the same object it
+  sets to null; `Uninitialized_Read` (10), an object given a value through
+  its access value or address; one `Aliasing_Between_Parameters` (a
+  scalar given to an `in` and an `out` parameter, which SPARK allows) and
+  one `Repeated_Statement` (a device register written twice).
+- **Use_After_Free and Double_Free on copies.** `Use_After_Free` also
+  reports a dereference of a copy of the access value made before the
+  Free, and `Double_Free` a Free of such a copy, with "a copy of <P>" in
+  the message.
+
 ## 1.17.1 - 2026-11-20
 
 Aligned with AdaLang Analyzer 1.17.1, which fixes what running it on Alire
