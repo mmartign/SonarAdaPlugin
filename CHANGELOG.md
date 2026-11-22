@@ -9,6 +9,39 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.3 - 2026-11-22
+
+Aligned with AdaLang Analyzer 1.17.3, which fixes what running it on 57
+more Alire crates showed. The report formats, the rules and the command
+line are those of 1.17.2, and the plugin reads them with no change. On the
+analyzer's benchmark corpora run with `--verify` the issues on obligations
+go from 26,650 to 26,561: 97 close and 8 open.
+
+- **97 issues close.** 87 unproved `integer-overflow` obligations are
+  proved: each is an operation of a static expression, such as `2**32`,
+  which is evaluated exactly. 10 unproved `initialization-check`
+  obligations are gone, raised where nothing is read: at the name of a
+  formal in a named association, or at an `out` actual, of a call through
+  an access-to-subprogram object named with a package prefix.
+- **8 issues open.** 8 obligations that 1.17.2 proved are unproved
+  (gnatcoll-core 6, AWS 2): each follows a call that is now known to reach
+  a subprogram whose effects are not known, through a call with no actual
+  that 1.17.2 did not take for a call.
+- **Fewer definite errors on code like the Alire crates.** Issues of high
+  severity close where 1.17.2 reported a definite error that was false: the
+  read of an `out` parameter that a nested subprogram writes, an overflow
+  in a static expression (`-2**63`), a postcondition on what machine code
+  reads, the `out` actuals of a call through an access-to-subprogram
+  object named with a package prefix.
+- **Fewer findings, all of them false.** On the corpora 5
+  `Uninitialized_Output` (an `out` parameter a nested subprogram writes)
+  and 2 `Infinite_Loop` (a loop left by an `exit` that names it from a
+  nested loop) close on AWS, and 8 `Constant_Condition` (a `while`
+  condition the body changes) on CubeDOS and libkeccak.
+- **More `Exception_Propagation` findings, right ones.** 6 open on AWS:
+  calls that reach an explicit `raise` through a call with no actual,
+  which 1.17.2 did not follow.
+
 ## 1.17.2 - 2026-11-21
 
 Aligned with AdaLang Analyzer 1.17.2, the first released with archives of
