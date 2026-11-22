@@ -9,6 +9,31 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.4 - 2026-11-23
+
+Aligned with AdaLang Analyzer 1.17.4, which fixes what running it on
+eleven GitHub repositories showed. The report formats, the rules and the
+command line are those of 1.17.3, and the plugin reads them with no
+change. On the analyzer's benchmark corpora run with `--verify` the issues
+on obligations stay at 26,561: no obligation changes its verdict.
+
+- **Fewer findings, all of them false.** On the corpora 4
+  `Overwritten_Assignment` issues close in every lane (AWS 3, gnatcoll-core
+  1): a value given to an object of a package that a call between the two
+  assignments can read, such as a flag set around a callback. With
+  `--recommended`, 3 `Uninitialized_Read` issues close as well (AWS 2,
+  gnatcoll-core 1): an object whose access value a call in an assignment is
+  given, which the call may store into.
+- **Fewer false findings on code like the GitHub repositories.** On the
+  eleven repositories, 17 issues close and none opens: `Uninitialized_Read`
+  on the `out` actual of a call nested in another call or of a call in
+  prefix notation that does not resolve, `Constant_Condition` on what a
+  function called with no actual writes, and `Overwritten_Assignment` on an
+  object of a package that the tasks a call starts read.
+- **One more right finding.** `Uninitialized_Read` now reports an object
+  read as an index or as the operand of a conversion in a condition
+  (`if A (I) > 0 then`) before it has a value.
+
 ## 1.17.3 - 2026-11-22
 
 Aligned with AdaLang Analyzer 1.17.3, which fixes what running it on 57
