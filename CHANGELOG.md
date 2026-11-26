@@ -9,6 +9,28 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.5 - 2026-11-26
+
+Aligned with AdaLang Analyzer 1.17.5, which fixes what running it on
+thirteen more GitHub repositories showed. The report formats, the rules
+and the command line are those of 1.17.4, and the plugin reads them with
+no change. On the analyzer's benchmark corpora nothing changes: the issues
+on obligations stay at 26,561, and no finding opens or closes.
+
+- **Checks that were hidden now show.** With `--verify`, `-1` written for
+  a modular type was taken for the integer -1, so a branch under `if V =
+  -1 then` (`V` an `Unsigned_32`) was `Unreachable` and its checks raised
+  no issue; an assertion `V /= -1` was proved. Those checks now get their
+  real verdict, and an issue where they can fail. `Constant_Condition` no
+  longer calls such a condition always false.
+- **Fewer false findings on code like the GitHub repositories.** On those
+  repositories and the eleven of 1.17.4, 20 issues close and none opens:
+  `Uninitialized_Read` on an assignment by expanded name (`G.X := N;`), on
+  the object of a parenthesized `T'Asm_Output`, and on the default of a
+  formal read where the subprogram is declared rather than at the call;
+  `Unclosed_File_Handle` on a file closed by `Delete`; and 2 definite
+  initialization errors on a parenthesized `T'Asm_Output` close.
+
 ## 1.17.4 - 2026-11-23
 
 Aligned with AdaLang Analyzer 1.17.4, which fixes what running it on
