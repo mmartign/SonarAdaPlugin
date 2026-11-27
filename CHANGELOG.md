@@ -9,6 +9,40 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.6 - 2026-11-27
+
+Aligned with AdaLang Analyzer 1.17.6, which fixes what running it on
+coreboot's libgfxinit and libhwbase (SPARK code that ships in firmware)
+showed. The report formats, the rules and the command line are those of
+1.17.5, and the plugin reads them with no change. On the analyzer's
+benchmark corpora run with `--verify` the issues on obligations go from
+26,561 to 26,558: 3 close and none opens.
+
+- **Far fewer issues on `Global` contracts.** `Global_Contract_Mismatch`
+  did not know state abstractions: with `Global => (Output => S)`, every
+  read or write of a part of `S` was an issue, and a body was not held to
+  its `Refined_Global`. On the benchmark corpora its issues go from 617
+  sites to none, all of them false.
+- **`Missing_Global_Contract` follows SPARK's own rule.** A subprogram that
+  reads only constants whose value depends on no variable is no longer an
+  issue; one that reaches state only through a callee whose `Global` names
+  a state abstraction (`Ada.Text_IO`'s `File_System`,
+  `Interfaces.C.Strings`' `C_Memory`) now is, as GNATprove would generate
+  a `Global` for it. Expect a few new issues of that kind; on the benchmark
+  corpora the rule goes from 1,498 sites to 796.
+- **Fewer false findings elsewhere.** `Wrong_Parameter_Mode` (79 to 50
+  sites), `Uninitialized_Output` (85 to 71) and `Dead_Store` (182 to 177)
+  close issues on loops that always run at least once, on out parameters
+  with relaxed initialization and on `in out` parameters written on some
+  paths only; `Depends_Contract_Mismatch` no longer raises issues on a
+  state a package names in its own contracts, on a call in `pragma Debug`
+  or on the states of two instances of one generic.
+- **3 issues on obligations close.** Three `data-dependencies`
+  obligations of Tokeneer are proved: their bodies read an `Output`
+  global only after giving it a value, which the analyzer now sees through
+  a callee's `Refined_Global`, a record written a component at a time and
+  a plain loop.
+
 ## 1.17.5 - 2026-11-26
 
 Aligned with AdaLang Analyzer 1.17.5, which fixes what running it on
