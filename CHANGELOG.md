@@ -9,6 +9,28 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.7 - 2026-11-28
+
+Aligned with AdaLang Analyzer 1.17.7, which fixes what running it on the
+Ironclad kernel (a SPARK and Ada kernel) showed. The report formats, the
+rules and the command line are those of 1.17.6, and the plugin reads them
+with no change. On the analyzer's benchmark corpora run with `--verify`
+the issues on obligations stay at 26,558: none closes and none opens.
+
+- **Fewer false `Uninitialized_Output` issues.** An out parameter given a
+  value before anything that can raise is no longer an issue on the path
+  of an exception handler, and neither is one written by `for C of Buffer
+  loop C := ...`, through an object declared at its address, or by a call
+  it is passed to as a view conversion (`Get (Unsigned_32 (Result))`). On
+  the benchmark corpora the rule goes from 71 sites to 69; on Ironclad 25
+  issues close in each configuration.
+- **Fewer false issues of three other rules.** `Overwritten_Assignment`
+  no longer raises one on a flag that an exception handler reads
+  (`Locked := True;`, code that can raise, `Locked := False;`),
+  `Global_Contract_Mismatch` on an `Output` global that a called
+  subprogram without a `Global` aspect gives a value first, and
+  `Infinite_Loop` on a loop left by a `goto`.
+
 ## 1.17.6 - 2026-11-27
 
 Aligned with AdaLang Analyzer 1.17.6, which fixes what running it on
