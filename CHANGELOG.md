@@ -9,6 +9,39 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.8 - 2026-11-30
+
+Aligned with AdaLang Analyzer 1.17.8, which uses a project's own run-time
+library to resolve names. The report formats, the rules and the command
+line are those of 1.17.7, and the plugin reads them with no change. On the
+analyzer's benchmark corpora run with `--verify` the issues on obligations
+stay at 26,558: none closes and none opens.
+
+- **Projects with their own run-time get their checks back.** With `-P`, a
+  project that names its run-time (`for Runtime ("Ada") use ...`, as
+  bare-metal and kernel code does) has `System`, `Interfaces` and `Ada`
+  resolved against it, so a call of what only that run-time declares is
+  analyzed instead of dropped with a "recoverable analysis failure"
+  warning. Expect more obligations in Sonar on such a project, and issues
+  on those left unproved: on the Ironclad kernel (x86_64) `Unsupported`
+  obligations go from 392 to 98, 188 more are proved, and the issues on
+  obligations go from 17,667 to 17,842.
+- **Fewer false `Wrong_Parameter_Mode` issues.** An `in out` parameter
+  whose address or an access value to it is given to a call or taken in an
+  expression (`Atomic_Clear (Lock.Is_Locked'Address)`, an overlay at
+  `Param'Address`) is no longer "only read; use mode in". On the benchmark
+  corpora the rule goes from 44 issues to 36 under `--recommended`; two of
+  the issues that close across the corpora and the repositories the
+  analyzer is tried on were right.
+- **Fewer unproved issues after an address conversion.** Under `--verify`,
+  a call of `To_Pointer` or `To_Address` of
+  `System.Address_To_Access_Conversions` no longer throws away what was
+  known of every object when the run-time declares them without a
+  `Global` aspect.
+- **One more false `Uninitialized_Output` shape closed:** an out parameter
+  given a value by an aggregate as the first statement, before anything
+  that can raise.
+
 ## 1.17.7 - 2026-11-28
 
 Aligned with AdaLang Analyzer 1.17.7, which fixes what running it on the
