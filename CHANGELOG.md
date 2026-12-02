@@ -9,6 +9,38 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.9 - 2026-12-02
+
+Aligned with AdaLang Analyzer 1.17.9, which proves more under `--verify`.
+The report formats, the rules and the command line are those of 1.17.8,
+and the plugin reads them with no change. On the analyzer's benchmark
+corpora run with `--verify` the issues on obligations go from 26,558 to
+26,276: 283 close and 1 opens. No other issue changes.
+
+- **Fewer unproved overflow issues on integer types declared `range L ..
+  H`.** With GNAT, an operation of such a type is proved from the base
+  range GNAT chooses for it (the smallest of 8, 16, 32 and 64 bits that
+  holds the range), not only from the part the language guarantees:
+  `Last + 1` past the last value of the type is no longer an issue. 98 of
+  the issues that close are these (CoAP-SPARK 71, Saatana 15, libkeccak
+  and Tokeneer 4 each, gnatcoll-core and AWS 2 each). The sources of an
+  ObjectAda project keep the guaranteed part, as ObjectAda chooses base
+  ranges its own way.
+- **Fewer unproved issues in loops that hold loops.** A loop invariant is
+  proved preserved through an iteration that runs a nested loop, and the
+  checks that need it are proved with it: 185 of the issues that close
+  (libkeccak 170, SPARKNaCl 10, CoAP-SPARK 5).
+- **One issue opens:** the overflow check of `Num_Bytes_Processed
+  (Ctx'Old) + Byte_Count (Data'Length)` in the postcondition of
+  libkeccak's KangarooTwelve `Update` is unproved again.
+- **Windows scans that run the analyzer resolve names again.** Sonar gives
+  the plugin the paths of the files it indexes with forward slashes
+  (`C:/project/src/unit.adb`), and the plugin passes them on. Up to 1.17.8
+  the analyzer could then analyze a body without its specification or the
+  other units it names, with their types unresolved and fewer checks.
+  Expect more obligations on such a scan after the upgrade, and issues on
+  those left unproved.
+
 ## 1.17.8 - 2026-11-30
 
 Aligned with AdaLang Analyzer 1.17.8, which uses a project's own run-time
