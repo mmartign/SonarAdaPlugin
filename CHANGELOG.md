@@ -9,6 +9,25 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.10 - 2026-12-03
+
+Aligned with AdaLang Analyzer 1.17.10, which proves more under `--verify`.
+The report formats, the rules and the command line are those of 1.17.9,
+and the plugin reads them with no change. On the analyzer's benchmark
+corpora run with `--verify` the issues on obligations go from 26,276 to
+26,191: 85 close and none opens. No other issue changes.
+
+- **Fewer unproved issues in the alternatives of a `case` statement.**
+  The statements of an alternative are checked knowing that the selector
+  is one of the alternative's choices: `Need_Two (Y)` under `when 2 =>`,
+  with `Pre => X = 2`, is no longer an issue. 15 of the issues that close
+  are these (CoAP-SPARK 8, Tokeneer 6, AWS 1).
+- **Fewer unproved issues after calls of functions with a
+  postcondition.** Where a function of its arguments is called and its
+  precondition holds, what its postcondition says of its result is known:
+  70 of the issues that close (CoAP-SPARK 40, Project_Bias 28,
+  gnatcoll-core and AWS 1 each), most in the code RecordFlux generates.
+
 ## 1.17.9 - 2026-12-02
 
 Aligned with AdaLang Analyzer 1.17.9, which proves more under `--verify`.
