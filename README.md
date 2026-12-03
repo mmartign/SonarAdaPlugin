@@ -3,6 +3,7 @@
 [![CI](https://github.com/mmartign/SonarAdaPlugin/actions/workflows/ci.yml/badge.svg)](https://github.com/mmartign/SonarAdaPlugin/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmmartign%2FSonarAdaPlugin%2Fmain%2Fpom.xml&query=%2F%2A%5Blocal-name%28%29%3D%27project%27%5D%2F%2A%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=blue)](pom.xml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![License: Dual GPL-3.0 / Commercial](https://img.shields.io/badge/License-Dual%20GPL--3.0%20%2F%20Commercial-blue.svg)](COMMERCIAL-LICENSE.md)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -562,4 +563,7 @@ Set `sonar.ada.gnattest.failOnError=false` to log and skip invalid reports.
 
 ## License
 
-This plugin is licensed under the GNU General Public License, version 3.0 or later (`GPL-3.0-or-later`).
+This plugin is dual-licensed:
+
+- **Open-source license:** the [GNU General Public License, version 3.0 or later](LICENSE) (`GPL-3.0-or-later`). It is free of charge for any use under its terms, including open-source projects, academic research, and internal evaluation.
+- **Commercial / OEM license:** available from **Spazio IT – Soluzioni Informatiche s.a.s.** for proprietary distribution, OEM bundling, and enterprise support with an SLA. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).

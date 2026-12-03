@@ -12,10 +12,22 @@
   <name>SonarQube Ada Plugin</name>
   <description>Static analysis support for Ada source files in SonarQube.</description>
 
+  <!--
+    Dual-licensed: GPL-3.0-or-later OR LicenseRef-SpazioIT-Commercial.
+    Maven reads several <license> entries as a choice, not as terms that all
+    apply at once.
+  -->
   <licenses>
     <license>
       <name>GNU General Public License v3.0 or later</name>
       <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+      <distribution>repo</distribution>
+    </license>
+    <license>
+      <name>Spazio IT Commercial License (LicenseRef-SpazioIT-Commercial)</name>
+      <url>https://github.com/mmartign/SonarAdaPlugin/blob/main/COMMERCIAL-LICENSE.md</url>
+      <distribution>manual</distribution>
+      <comments>Commercial, Enterprise and OEM licenses from Spazio IT - Soluzioni Informatiche s.a.s.</comments>
     </license>
   </licenses>
 
