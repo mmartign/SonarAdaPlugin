@@ -34,7 +34,7 @@ it covers. There is no public price list: ask Spazio IT for a quote.
 
 | Tier | What it covers |
 | --- | --- |
-| **Enterprise Team / Site License** | Internal corporate deployment across CI/CD runners and development teams, on commercial terms, with SLA support. |
+| **Enterprise Team / Site License** | For organizations whose procurement requires a commercial agreement: commercial terms, warranty, indemnification and SLA support for deployment across CI/CD runners and development teams. |
 | **DO-178C / Safety-Critical Assurance Pack** | The Enterprise Team / Site License, plus tool qualification support under DO-178C/DO-330, ECSS, ISO 26262 or EN 50128 (see the [qualification and validation kits](https://mmartign.github.io/AdaLang_Analyzer/commercial-offering.html) that Spazio IT supplies for AdaLang Analyzer), compliance reporting, custom rule development, and verification artifacts. |
 | **OEM / Distribution License** | Non-exclusive rights to package, brand, or distribute the binaries within third-party commercial toolchains. |
 
