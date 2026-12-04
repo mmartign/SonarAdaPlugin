@@ -9,6 +9,28 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.17.11 - 2026-12-04
+
+Aligned with AdaLang Analyzer 1.17.11, which proves more under `--verify`.
+The report formats, the rules and the command line are those of 1.17.10,
+and the plugin reads them with no change. On the analyzer's benchmark
+corpora run with `--verify` the issues on obligations go from 26,191 to
+26,011: 180 close and none opens. No other issue changes.
+
+- **Fewer unproved issues on arrays read through an access value.** The
+  array `X.all` designates has the bounds of `X`, so an index or a slice
+  of `Ctx.Buffer.all` that a precondition or a predicate places between
+  `Ctx.Buffer'First` and `Ctx.Buffer'Last` is no longer an issue. 121 of
+  the issues that close are these (CoAP-SPARK 113, mostly range and index
+  checks in the code RecordFlux generates; gnatcoll-core 4 and AWS 4, the
+  length check of `T (X'Range) := X.all`).
+- **Fewer unproved issues on local arrays of SPARK code.** A local array
+  has the bounds its declaration gives -- its index constraint, or the
+  bounds of its initial value -- so `Data (L)` after
+  `Data : constant Bytes := Buf (F .. L)` is no longer an issue. 59 of the
+  issues that close (Tokeneer 24, libkeccak 15, CoAP-SPARK 13,
+  Project_Bias 5, SPARKNaCl 2).
+
 ## 1.17.10 - 2026-12-03
 
 Aligned with AdaLang Analyzer 1.17.10, which proves more under `--verify`.
