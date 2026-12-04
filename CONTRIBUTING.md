@@ -47,6 +47,20 @@ This is the same profile used by [CI](README.md#continuous-integration).
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0 or later
-(see [LICENSE](LICENSE)). By submitting a contribution, you agree that it
-will be distributed under the same license.
+This project is dual-licensed: under the GNU General Public License v3.0 or
+later (see [LICENSE](LICENSE)), and under commercial licenses from Spazio IT –
+Soluzioni Informatiche s.a.s. (see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)).
+To keep both possible, contributions are accepted on these terms. By
+submitting a contribution, you agree that:
+
+- it is distributed under the GNU General Public License v3.0 or later, like
+  the rest of the project;
+- you grant Spazio IT – Soluzioni Informatiche s.a.s. a perpetual,
+  worldwide, non-exclusive, royalty-free, irrevocable license to use,
+  reproduce, modify, sublicense and distribute your contribution under other
+  terms as well, including its commercial licenses;
+- you have the right to grant this license: the contribution is your own
+  work, or its owner (your employer, for example) has allowed you to submit
+  it on these terms.
+
+You keep the copyright in your contribution.
