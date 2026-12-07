@@ -9,6 +9,30 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.18.0 - 2026-12-07
+
+Aligned with AdaLang Analyzer 1.18.0, which reads Rational Apex and ApexAda
+views. On the analyzer's benchmark corpora its findings and proof
+obligations do not change, so no issue opens or closes there: run with
+`--verify`, the issues on obligations stay at 26,011. The report formats,
+the rules and the command line are those of 1.17.11, and the plugin reads
+the reports with no change.
+
+- **Apex and ApexAda sources.** Apex names the files of a unit
+  `unit.1.ada` (specification) and `unit.2.ada` (body). `.ada` is one of
+  the plugin's default Ada suffixes, so with `sonar.sources` set to a view
+  these files are indexed and passed to the analyzer, which finds their
+  units by what the files hold. Give the views it imports in
+  `sonar.ada.adalang.extraArgs`, one `--apex-import=<dir>` each; the
+  analyzer's `--apex-view` is not needed, as the plugin passes the files
+  itself. If the scanner indexes Apex's `.Rational` directories, leave
+  them out with `sonar.exclusions=**/.Rational/**`.
+- **Compiler checks on such files.** `Compiler_Warning`,
+  `Compiler_Style_Check` and `Compiler_Restriction` issues can now appear
+  on sources whose file names are not GNAT's, such as `unit.1.ada`: the
+  analyzer gives GNAT a mapping file, where before it warned that it could
+  not compile them.
+
 ## 1.17.11 - 2026-12-04
 
 Aligned with AdaLang Analyzer 1.17.11, which proves more under `--verify`.
