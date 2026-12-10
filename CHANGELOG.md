@@ -9,6 +9,38 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.18.1 - 2026-12-10
+
+Aligned with AdaLang Analyzer 1.18.1, which proves more under `--verify`
+and says when a solver does not run. The report formats, the rules and
+the command line are those of 1.18.0, and the plugin reads the reports
+with no change. On the analyzer's benchmark corpora run with `--verify`
+the issues on obligations go from 26,011 to 25,944: 67 close and none
+opens. No other issue changes.
+
+- **Fewer unproved issues on array components.** A component declared
+  with an index constraint of static bounds or of discriminants of its
+  record has the bounds it gives, so `URI_String (I)` of a component
+  `URI_String : String (1 .. Length)` is no longer an issue where `I` is
+  known to be in `1 .. Length`. 29 of the issues that close are these (CoAP-SPARK 21,
+  gnatcoll-core 4, AWS 4).
+- **Fewer unproved issues on `X'Old` and on function results.** `X'Old`
+  of an array has the bounds of `X` (Project_Bias 17, CoAP-SPARK 3), and
+  the bounds of the array a function returns are those its return
+  statements give, or, at a call, those its postcondition says
+  (`F'Result'Length = ...`; CoAP-SPARK 11, AWS 6, SPARKNaCl 1).
+- **A warning when a solver does not run.** When the plugin runs the
+  analyzer with `--verify` and CVC5 or Z3 is not found or does not start,
+  the scan log shows a warning that names the solver and what it printed
+  (`AdaLang Analyzer: the solver Z3 (...) does not answer: ...`). The
+  issues on the obligations that need the solvers then say
+  `Imprecision: CVC5/Z3 prover portfolio is unavailable`. Before, nothing said
+  that the solvers had not run. The Linux archive of the analyzer
+  now carries a Z3 that starts on Ubuntu 22.04 and Debian 12; on those
+  systems the archives of 1.17.2 to 1.18.0 proved nothing that needs the
+  solvers. Set `ADALANG_CVC5` and `ADALANG_Z3` in the scanner's
+  environment to use other solvers.
+
 ## 1.18.0 - 2026-12-07
 
 Aligned with AdaLang Analyzer 1.18.0, which reads Rational Apex and ApexAda
