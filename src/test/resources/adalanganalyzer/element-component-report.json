@@ -4,7 +4,7 @@
   "structuralCoverageObjective": "none",
   "certificationClaim": "verification support only; not a compliance determination",
   "analysisConfiguration": {
-    "toolVersion": "1.18.1",
+    "toolVersion": "1.19.0",
     "selectedPreset": "verify",
     "enabledRules": [
       "No_Goto",
@@ -59,6 +59,13 @@
       "tests/verification_fp119_element_component.ads",
       "tests/verification_fp119_element_component.adb"
     ],
+    "adaVersion": {"default": "2022", "origin": "default"},
+    "sourceEditions": [
+      {"file": "tests/verification_fp119_element_component.ads", "edition": "2022", "origin": "default"},
+      {"file": "tests/verification_fp119_element_component.adb", "edition": "2022", "origin": "default"}
+    ],
+    "changedSince": "", "changedBase": "",
+    "scope": "all", "styleScope": "all", "outOfScopeFindings": 0,
     "skippedChecks": 0
   },
   "filesScanned": 2,
@@ -67,7 +74,7 @@
   "proofSummary": {"scope": "bounded scalar verification; unsupported boundaries are explicit", "total": 22, "provedSafe": 18, "definiteError": 0, "unproved": 4, "unreachable": 0, "unsupported": 0},
   "solverStatistics": {"runs": 8, "stoppedByTime": 0},
   "findings": [
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp119_element_component.adb", "line": 11, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "119cb50afaac0ebc", "baseline": false}
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp119_element_component.adb", "line": 11, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "119cb50afaac0ebc", "baseline": false, "profile": ""}
   ],
   "proofObligations": [
     {"id": "proof/v2/13c22c4da48fbef8", "kind": "assertion", "status": "unproved", "method": "abstract-interpretation", "file": "tests/verification_fp119_element_component.adb", "line": 6, "column": 22, "operation": "Row (1).Count = Row (2).Count", "assumptions": "", "abstractState": "", "explanation": "assertion failure is not established, but the assertion is not proved", "imprecisionSource": "abstract interpretation and the scalar VC portfolio did not certify it", "reasonCode": "", "blockingExpression": "", "inlinePath": "", "configurationId": "none"},

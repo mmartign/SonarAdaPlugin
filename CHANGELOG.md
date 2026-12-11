@@ -9,6 +9,47 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.19.0 - 2026-12-11
+
+Aligned with AdaLang Analyzer 1.19.0, which takes the edition of Ada of
+each source into account and can raise issues only on what changed since
+a git revision. Its reports gain fields the plugin does not need (the
+profile of each finding, the edition of each source, the scope of the
+run), and the plugin reads them with no change. No issue on a `--verify`
+obligation changes.
+
+- **Two profiles.** `preset` takes `profile=bug-risk` (67 rules of
+  defects, risks and portability), `profile=style` (46 rules of style and
+  modernization) or `profile=bug-risk,style`. Two new rules come with
+  them: `Obsolescent_Feature` (style), what a later edition of Ada made
+  obsolescent (RM Annex J) or removed, and `Reserved_Word_Identifier`
+  (bug-risk), identifiers that a later edition made reserved words. No
+  other preset enables them.
+- **Editions of Ada.** The analyzer takes the edition of each source from
+  its pragma `Ada_83` .. `Ada_2022`, from its project's `-gnat83` ..
+  `-gnat2022` switch, or else from `--ada-version` in `extraArgs`
+  (default 2022). Advice that needs a later edition (`Use_If_Expression`,
+  `Use_For_Of_Loop`, `Missing_Overriding_Indicator`, ...) is no longer an
+  issue in a source of an earlier one.
+- **Issues only on what changed.** With `--changed-since=<revision>` and
+  `--style-scope=changed-lines` in `extraArgs`, the style rules raise
+  issues only on the lines changed since the revision; `--scope` does the
+  same for every rule, and the items `ada95` .. `ada2022` keep the issues
+  of the sources of that edition or a later one. The scan's checkout
+  needs the history back to the revision.
+- **Issues that close and open.** On the analyzer's benchmark corpora,
+  with every preset: 17 `No_Compiler_Extensions` issues on pragmas the
+  language defines close (`Elaborate_Body`, `Attach_Handler`, ...), 8
+  `Infinite_Loop` issues on the loop of a task body close, 8
+  `Use_If_Expression` issues close in a source that says `pragma Ada_95`,
+  and 5 `No_Unchecked_Conversion` issues open, on instances of
+  `Unchecked_Conversion` by its Ada 83 name.
+- **Messages.** The message of a `No_Compiler_Extensions` issue on a
+  pragma whose name has several words names it as written (`ada_2022`,
+  not `ada-2022`). An analyzer baseline given with `--baseline` in
+  `extraArgs` and written by 1.18.1 or earlier no longer matches those
+  findings: write it again.
+
 ## 1.18.1 - 2026-12-10
 
 Aligned with AdaLang Analyzer 1.18.1, which proves more under `--verify`

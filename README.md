@@ -248,7 +248,7 @@ clang-analyzer, and is under active development. The plugin can run it during
 the scan, import reports it wrote earlier, or both. Its findings are published
 as Sonar external issues.
 
-This version of the plugin is tested against AdaLang Analyzer 1.18.1. Reports of
+This version of the plugin is tested against AdaLang Analyzer 1.19.0. Reports of
 earlier versions are still imported.
 
 | Property | Default | Purpose |
@@ -280,7 +280,8 @@ sonar.ada.adalang.extraArgs=-XBUILD_MODE=release -complexity-threshold=15
 ```
 
 **Checks.** `preset` selects one of the analyzer's presets: `recommended`,
-`spark`, `verify`, `automotive`, or `do178c=<A|B|C|D>`. `checks` names the
+`spark`, `verify`, `automotive`, `do178c=<A|B|C|D>`, or, from AdaLang Analyzer
+1.19.0, `profile=bug-risk`, `profile=style` or `profile=bug-risk,style`. `checks` names the
 checks to run, such as `No_Goto,No_Raise,Division_By_Zero`; given together with
 a preset it refines it, for example `-Missing_Depends_Contract` to disable one
 of its checks. When neither is set, the plugin runs the analyzer with
@@ -329,6 +330,30 @@ URIs its SARIF reports give a file outside that directory.
 **Further arguments.** `extraArgs` takes arguments such as `-X<name>=<value>`
 scenario variables, thresholds, or `--baseline=<file>`. Do not pass `--format`,
 `--output`, or `-q` there: the plugin reads the analyzer's verbose text output.
+
+**Profiles, editions of Ada and changed code.** From AdaLang Analyzer 1.19.0
+the `bug-risk` profile holds the checks of defects, risks and portability, and
+the `style` profile those of style and modernization. The analyzer takes the
+edition of Ada of each source (83, 95, 2005, 2012 or 2022) from its pragma
+`Ada_83` .. `Ada_2022`, from the project's `-gnat83` .. `-gnat2022` switch, or
+else from `--ada-version` in `extraArgs` (default 2022), and gives advice that
+needs a later edition, such as `Use_If_Expression`, only to sources of that
+edition. `--scope` and `--style-scope` in `extraArgs` keep the findings of
+every check, or of the style profile only, where one item of their list holds:
+a line or a file changed since `--changed-since=<revision>` (`changed-lines`,
+`changed-files`), or a source of an edition or a later one (`ada95` ..
+`ada2022`). To keep legacy Ada 83 code free of style findings
+except where it is changed:
+
+```properties
+sonar.ada.adalang.enabled=true
+sonar.ada.adalang.preset=profile=bug-risk,style
+sonar.ada.adalang.extraArgs=--ada-version=83 --changed-since=origin/main --style-scope=ada2012,changed-lines
+```
+
+git runs in the project base directory, and the scan's checkout needs the
+history back to the revision (no shallow clone). Findings out of scope are not
+reported, so they are not imported.
 
 **Configuration file.** The analyzer is run from the Sonar project's base
 directory, so an `adalang_analyzer.cfg` file at the project root is discovered

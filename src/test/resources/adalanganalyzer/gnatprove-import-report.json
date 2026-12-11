@@ -4,7 +4,7 @@
   "structuralCoverageObjective": "none",
   "certificationClaim": "verification support only; not a compliance determination",
   "analysisConfiguration": {
-    "toolVersion": "1.18.1",
+    "toolVersion": "1.19.0",
     "selectedPreset": "verify",
     "enabledRules": [
       "No_Goto",
@@ -59,6 +59,13 @@
       "tests/gnatprove_import/sample.ads",
       "tests/gnatprove_import/sample.adb"
     ],
+    "adaVersion": {"default": "2022", "origin": "default"},
+    "sourceEditions": [
+      {"file": "tests/gnatprove_import/sample.ads", "edition": "2022", "origin": "default"},
+      {"file": "tests/gnatprove_import/sample.adb", "edition": "2022", "origin": "default"}
+    ],
+    "changedSince": "", "changedBase": "",
+    "scope": "all", "styleScope": "all", "outOfScopeFindings": 0,
     "skippedChecks": 0
   },
   "filesScanned": 2,
@@ -67,11 +74,11 @@
   "proofSummary": {"scope": "bounded scalar verification; unsupported boundaries are explicit", "total": 35, "provedSafe": 28, "definiteError": 1, "unproved": 6, "unreachable": 0, "unsupported": 0},
   "solverStatistics": {"runs": 12, "stoppedByTime": 0},
   "findings": [
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 3, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "2c3214d8670470ef", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "572d4cf300202028", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 15, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "ad7bd18cbd494dc9", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 18, "column": 17, "severity": "Medium", "quality": "Maintainability", "fingerprint": "a0d40d99ac3972bf", "baseline": false},
-    {"ruleId": "Division_By_Zero", "message": "right operand is zero here based on an earlier assignment", "explanation": "Flow analysis propagated the assigned value to this operation without an intervening write.", "evidence": "right operand => 0", "file": "tests/gnatprove_import/sample.adb", "line": 11, "column": 22, "severity": "Blocker", "quality": "Reliability", "fingerprint": "0b7656aa48f2cb8f", "baseline": false}
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 3, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "2c3214d8670470ef", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "572d4cf300202028", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 15, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "ad7bd18cbd494dc9", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/gnatprove_import/sample.adb", "line": 18, "column": 17, "severity": "Medium", "quality": "Maintainability", "fingerprint": "a0d40d99ac3972bf", "baseline": false, "profile": ""},
+    {"ruleId": "Division_By_Zero", "message": "right operand is zero here based on an earlier assignment", "explanation": "Flow analysis propagated the assigned value to this operation without an intervening write.", "evidence": "right operand => 0", "file": "tests/gnatprove_import/sample.adb", "line": 11, "column": 22, "severity": "Blocker", "quality": "Reliability", "fingerprint": "0b7656aa48f2cb8f", "baseline": false, "profile": "bug-risk"}
   ],
   "proofObligations": [
     {"id": "proof/v2/3942ab0c5fea4801", "kind": "division-by-zero", "status": "proved-safe", "method": "abstract-interpretation", "file": "tests/gnatprove_import/sample.ads", "line": 9, "column": 63, "operation": "2", "assumptions": "", "abstractState": "right operand is strictly negative or positive", "explanation": "right operand range excludes zero", "imprecisionSource": "", "reasonCode": "", "blockingExpression": "", "inlinePath": "", "configurationId": "none", "gnatprove": "proved"},

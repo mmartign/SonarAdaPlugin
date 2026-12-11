@@ -140,7 +140,8 @@ public final class AdaProperties {
         .build(),
       PropertyDefinition.builder(ADALANG_ANALYZER_PRESET_KEY)
         .name("AdaLang Analyzer preset")
-        .description("Optional adalang_analyzer preset: recommended, spark, verify, automotive, or do178c=<A|B|C|D>. "
+        .description("Optional adalang_analyzer preset: recommended, spark, verify, automotive, do178c=<A|B|C|D>, or, "
+          + "with AdaLang Analyzer 1.19.0 and later, profile=bug-risk, profile=style or profile=bug-risk,style. "
           + "verify runs the bounded scalar verification that classifies proof obligations as proved safe, "
           + "definite error, or unproved. When neither a preset nor checks are set, adalang_analyzer is run with "
           + "--recommended, unless an adalang_analyzer.cfg file at the project root selects the analysis.")
@@ -178,7 +179,11 @@ public final class AdaProperties {
       PropertyDefinition.builder(ADALANG_ANALYZER_EXTRA_ARGS_KEY)
         .name("AdaLang Analyzer extra arguments")
         .description("Additional command-line arguments passed before the input files, for example "
-          + "-XBUILD_MODE=release, -complexity-threshold=15, or --baseline=adalang.baseline. "
+          + "-XBUILD_MODE=release, -complexity-threshold=15, or --baseline=adalang.baseline. With AdaLang Analyzer "
+          + "1.19.0 and later, --ada-version=83 sets the edition of Ada of the sources that name none, and "
+          + "--changed-since=origin/main --style-scope=changed-lines,ada2012 keeps a finding of the style profile only "
+          + "on a line changed since that revision or in a source of Ada 2012 or later; git runs in the project "
+          + "base directory, and the checkout needs the history back to that revision. "
           + "Do not pass --format, --output, or -q: the plugin reads the analyzer's verbose text output.")
         .category(CATEGORY)
         .subCategory("AdaLang Analyzer")

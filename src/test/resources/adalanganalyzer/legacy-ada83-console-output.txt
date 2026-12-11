@@ -1,0 +1,62 @@
+adalang-analyzer [INFO]: Unit lookup covers 1 sources, 1 of them analyzed
+adalang-analyzer [INFO]: Built 1 subprogram summaries
+adalang-analyzer [INFO]: Parsing: tests/obsolescent_feature_clean.adb
+/checkout/tests/obsolescent_feature_clean.adb:18:4: warning: identifier Protected is a reserved word since Ada 95 [Reserved_Word_Identifier]
+  rule: Find identifiers that a later edition of Ada made reserved words: abstract, aliased, protected, requeue, tagged and until (Ada 95), interface, overriding and synchronized (Ada 2005), some (Ada 2012) and parallel (Ada 2022). The source is legal in its own edition, but a compiler of a later edition rejects it.
+  advice: Rename the entity, for example Interface_Id for Interface, so that the source compiles in every edition of Ada the project may move to.
+  quality: Maintainability (Medium)
+  source:
+       Protected : Integer := 1;
+       ^^^^^^^^^
+/checkout/tests/obsolescent_feature_clean.adb:19:4: warning: identifier Interface is a reserved word since Ada 2005 [Reserved_Word_Identifier]
+  rule: Find identifiers that a later edition of Ada made reserved words: abstract, aliased, protected, requeue, tagged and until (Ada 95), interface, overriding and synchronized (Ada 2005), some (Ada 2012) and parallel (Ada 2022). The source is legal in its own edition, but a compiler of a later edition rejects it.
+  advice: Rename the entity, for example Interface_Id for Interface, so that the source compiles in every edition of Ada the project may move to.
+  quality: Maintainability (Medium)
+  source:
+       Interface : Integer := 2;
+       ^^^^^^^^^
+/checkout/tests/obsolescent_feature_clean.adb:26:37: warning: identifier Protected is a reserved word since Ada 95 [Reserved_Word_Identifier]
+  rule: Find identifiers that a later edition of Ada made reserved words: abstract, aliased, protected, requeue, tagged and until (Ada 95), interface, overriding and synchronized (Ada 2005), some (Ada 2012) and parallel (Ada 2022). The source is legal in its own edition, but a compiler of a later edition rejects it.
+  advice: Rename the entity, for example Interface_Id for Interface, so that the source compiles in every edition of Ada the project may move to.
+  quality: Maintainability (Medium)
+  source:
+       Text_IO.Put_Line (Integer'Image (Protected + Interface));
+                                        ^^^^^^^^^
+/checkout/tests/obsolescent_feature_clean.adb:26:49: warning: identifier Interface is a reserved word since Ada 2005 [Reserved_Word_Identifier]
+  rule: Find identifiers that a later edition of Ada made reserved words: abstract, aliased, protected, requeue, tagged and until (Ada 95), interface, overriding and synchronized (Ada 2005), some (Ada 2012) and parallel (Ada 2022). The source is legal in its own edition, but a compiler of a later edition rejects it.
+  advice: Rename the entity, for example Interface_Id for Interface, so that the source compiles in every edition of Ada the project may move to.
+  quality: Maintainability (Medium)
+  source:
+       Text_IO.Put_Line (Integer'Image (Protected + Interface));
+                                                    ^^^^^^^^^
+/checkout/tests/obsolescent_feature_clean.adb:1:1: warning: implementation-defined pragma ada_83 used [No_Compiler_Extensions]
+  rule: Find implementation-defined pragmas, pragmas that enable compiler language extensions, and pragmas that only a later edition of Ada than the source's defines.
+  advice: Use language-defined pragmas, compile with extensions disabled, and isolate any approved vendor dependency.
+  quality: Maintainability (High)
+  source:
+    pragma Ada_83;
+    ^^^^^^^^^^^^^^
+/checkout/tests/obsolescent_feature_clean.adb:28:4: warning: exception handler contains no substantive statements [Empty_Exception_Handler]
+  rule: Find exception handlers that only contain null statements or pragmas.
+  advice: Handle, log, re-raise, or narrowly document the exception instead of silently swallowing it.
+  quality: Reliability (High)
+  source:
+       when Numeric_Error =>
+       ^
+
+Files scanned : 1
+Violations    : 6
+Out of scope  : 1 (--scope all, --style-scope ada2012)
+
+Violations by check:
+  Empty_Exception_Handler : 1  [Reliability/High]
+  No_Compiler_Extensions : 1  [Maintainability/High]
+  Reserved_Word_Identifier : 4  [Maintainability/Medium]
+
+Violations by software quality:
+  Reliability : 1
+  Maintainability : 5
+
+Violations by severity:
+  High : 2
+  Medium : 4

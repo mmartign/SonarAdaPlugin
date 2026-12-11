@@ -4,7 +4,7 @@
   "structuralCoverageObjective": "none",
   "certificationClaim": "verification support only; not a compliance determination",
   "analysisConfiguration": {
-    "toolVersion": "1.18.1",
+    "toolVersion": "1.19.0",
     "selectedPreset": "verify",
     "enabledRules": [
       "No_Goto",
@@ -58,6 +58,12 @@
     "analyzedFiles": [
       "tests/verification_fp122_read_item.adb"
     ],
+    "adaVersion": {"default": "2022", "origin": "default"},
+    "sourceEditions": [
+      {"file": "tests/verification_fp122_read_item.adb", "edition": "2022", "origin": "default"}
+    ],
+    "changedSince": "", "changedBase": "",
+    "scope": "all", "styleScope": "all", "outOfScopeFindings": 0,
     "skippedChecks": 0
   },
   "filesScanned": 1,
@@ -66,8 +72,8 @@
   "proofSummary": {"scope": "bounded scalar verification; unsupported boundaries are explicit", "total": 5, "provedSafe": 3, "definiteError": 1, "unproved": 1, "unreachable": 0, "unsupported": 0},
   "solverStatistics": {"runs": 0, "stoppedByTime": 0},
   "findings": [
-    {"ruleId": "Uninitialized_Output", "message": "out parameter 'Twice' is not initialized on every normal return path", "explanation": "", "evidence": "", "file": "tests/verification_fp122_read_item.adb", "line": 9, "column": 4, "severity": "High", "quality": "Reliability", "fingerprint": "43591306fc711f11", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp122_read_item.adb", "line": 6, "column": 11, "severity": "Medium", "quality": "Maintainability", "fingerprint": "6175d60652e4eac3", "baseline": false}
+    {"ruleId": "Uninitialized_Output", "message": "out parameter 'Twice' is not initialized on every normal return path", "explanation": "", "evidence": "", "file": "tests/verification_fp122_read_item.adb", "line": 9, "column": 4, "severity": "High", "quality": "Reliability", "fingerprint": "43591306fc711f11", "baseline": false, "profile": "bug-risk"},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp122_read_item.adb", "line": 6, "column": 11, "severity": "Medium", "quality": "Maintainability", "fingerprint": "6175d60652e4eac3", "baseline": false, "profile": ""}
   ],
   "proofObligations": [
     {"id": "proof/v2/018a10e611672e23", "kind": "initialization-check", "status": "proved-safe", "method": "flow-analysis", "file": "tests/verification_fp122_read_item.adb", "line": 11, "column": 20, "operation": "Strm", "assumptions": "", "abstractState": "initialization => true", "explanation": "object is initialized on every incoming path", "imprecisionSource": "", "reasonCode": "", "blockingExpression": "", "inlinePath": "", "configurationId": "none", "subject": {"file": "tests/verification_fp122_read_item.adb", "line": 7, "column": 4}},

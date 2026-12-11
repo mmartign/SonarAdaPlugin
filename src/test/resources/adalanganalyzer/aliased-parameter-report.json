@@ -4,7 +4,7 @@
   "structuralCoverageObjective": "none",
   "certificationClaim": "verification support only; not a compliance determination",
   "analysisConfiguration": {
-    "toolVersion": "1.18.1",
+    "toolVersion": "1.19.0",
     "selectedPreset": "verify",
     "enabledRules": [
       "No_Goto",
@@ -59,6 +59,13 @@
       "tests/verification_fp121_aliased_parameter.ads",
       "tests/verification_fp121_aliased_parameter.adb"
     ],
+    "adaVersion": {"default": "2022", "origin": "default"},
+    "sourceEditions": [
+      {"file": "tests/verification_fp121_aliased_parameter.ads", "edition": "2022", "origin": "default"},
+      {"file": "tests/verification_fp121_aliased_parameter.adb", "edition": "2022", "origin": "default"}
+    ],
+    "changedSince": "", "changedBase": "",
+    "scope": "all", "styleScope": "all", "outOfScopeFindings": 0,
     "skippedChecks": 0
   },
   "filesScanned": 2,
@@ -67,13 +74,13 @@
   "proofSummary": {"scope": "bounded scalar verification; unsupported boundaries are explicit", "total": 19, "provedSafe": 15, "definiteError": 0, "unproved": 4, "unreachable": 0, "unsupported": 0},
   "solverStatistics": {"runs": 4, "stoppedByTime": 0},
   "findings": [
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 3, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "1822359e21a96803", "baseline": false},
-    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "eac9340f702ca6bd", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "67edb0b3ad7be6a3", "baseline": false},
-    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 16, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "3d09bce447f79282", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 16, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "63095981d14eacd4", "baseline": false},
-    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 24, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "8ec33e3dcad4bc96", "baseline": false},
-    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 24, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "a8428028e7b0089c", "baseline": false}
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 3, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "1822359e21a96803", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "eac9340f702ca6bd", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 8, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "67edb0b3ad7be6a3", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 16, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "3d09bce447f79282", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 16, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "63095981d14eacd4", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Global_Contract", "message": "subprogram accesses global state but has no Global contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 24, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "8ec33e3dcad4bc96", "baseline": false, "profile": ""},
+    {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 24, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "a8428028e7b0089c", "baseline": false, "profile": ""}
   ],
   "proofObligations": [
     {"id": "proof/v2/de9b824cd72a8f1a", "kind": "assertion", "status": "unproved", "method": "abstract-interpretation", "file": "tests/verification_fp121_aliased_parameter.adb", "line": 13, "column": 22, "operation": "Seen = 1", "assumptions": "", "abstractState": "", "explanation": "assertion failure is not established, but the assertion is not proved", "imprecisionSource": "abstract interpretation and the scalar VC portfolio did not certify it", "reasonCode": "", "blockingExpression": "", "inlinePath": "", "configurationId": "none"},
