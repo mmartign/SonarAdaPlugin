@@ -9,6 +9,21 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.19.1 - 2026-12-11
+
+Aligned with AdaLang Analyzer 1.19.1, which runs `--verify` faster. The
+report formats, the rules and the command line are those of 1.19.0, and
+the plugin reads the reports with no change. On the analyzer's benchmark
+corpora, with every preset, no issue opens or closes.
+
+- **A faster scan with `--verify`.** The analyzer starts its solvers
+  without forking itself, and keeps a process of each solver running for
+  all the queries of a run instead of starting a solver for each query.
+  On its ten benchmark corpora, `--verify` takes 933 s instead of 1,552 s
+  on macOS (AWS 119 s -> 39 s, libkeccak 490 s -> 200 s). While the
+  analyzer runs, the scan's machine shows a few CVC5 and Z3 processes;
+  they end with it.
+
 ## 1.19.0 - 2026-12-11
 
 Aligned with AdaLang Analyzer 1.19.0, which takes the edition of Ada of
