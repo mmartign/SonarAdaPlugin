@@ -15,7 +15,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.sonar.api.batch.fs.FileSystem;
 import org.sonar.api.batch.fs.InputFile;
@@ -140,6 +143,35 @@ class AdaLangAnalyzerRunnerTest {
         "-rule-param=Maximum_Subprogram_Lines.n=200",
         "-rule-param=Forbidden_Attribute.forbidden=Address,Unchecked_Access",
         "/project/src/a.adb", "/project/src/b.adb");
+  }
+
+  @Test
+  @DisabledOnOs(OS.WINDOWS)
+  void endsTheProcessesOfAnAnalyzerThatTimesOut(@TempDir Path projectDirectory) throws Exception {
+    // A stand-in for an analyzer that outlasts the timeout and runs a process of its own, as
+    // AdaLang Analyzer does with --jobs (its workers) and with --verify (its solvers).
+    Path childPid = projectDirectory.resolve("child.pid");
+    Path analyzer = projectDirectory.resolve("analyzer.sh");
+    Files.writeString(analyzer, "#!/bin/sh\nsleep 60 &\necho $! > '" + childPid + "'\nwait\n");
+    assertThat(analyzer.toFile().setExecutable(true)).isTrue();
+    Optional<ProcessHandle> child = Optional.empty();
+    try {
+      AdaLangAnalyzerExecutionResult result = new AdaLangAnalyzerRunner().run(
+        new AdaLangAnalyzerConfiguration(settings(Map.of(
+          AdaProperties.ADALANG_ANALYZER_EXECUTABLE_KEY, analyzer.toString(),
+          AdaProperties.ADALANG_ANALYZER_TIMEOUT_SECONDS_KEY, "1")), fileSystem(projectDirectory)),
+        projectDirectory,
+        List.of(inputFile("/project/src/a.adb")));
+
+      assertThat(result.timedOut()).isTrue();
+      child = ProcessHandle.of(Long.parseLong(Files.readString(childPid).trim()));
+      if (child.isPresent()) {
+        child.get().onExit().get(10, TimeUnit.SECONDS);
+      }
+      assertThat(child.map(ProcessHandle::isAlive).orElse(false)).isFalse();
+    } finally {
+      child.ifPresent(ProcessHandle::destroyForcibly);
+    }
   }
 
   private static List<String> command(Path baseDir, Map<String, String> values) {

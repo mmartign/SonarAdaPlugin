@@ -1,0 +1,37 @@
+adalang-analyzer [INFO]: Unit lookup covers 1 sources, 1 of them analyzed
+adalang-analyzer [INFO]: Built 1 subprogram summaries
+adalang-analyzer [INFO]: Parsing: line_checks.adb
+line_checks.adb:2:21: warning: line has trailing whitespace [Trailing_Whitespace]
+  rule: Find source lines with trailing spaces or tabs.
+  advice: Remove the trailing whitespace.
+  quality: Maintainability (Low)
+  source:
+       X : Integer := 0;   
+                        ^^^
+line_checks.adb:3:1: warning: line has trailing whitespace [Trailing_Whitespace]
+  rule: Find source lines with trailing spaces or tabs.
+  advice: Remove the trailing whitespace.
+  quality: Maintainability (Low)
+  source:
+        
+    ^^^^
+line_checks.adb:5:121: warning: line length 144 exceeds threshold 120 [Long_Line]
+  rule: Find source lines longer than the configured threshold.
+  advice: Wrap the line or shorten the expression so it fits within the project's line-length convention.
+  quality: Maintainability (Low)
+  source:
+       X := 1; -- 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+Files scanned : 1
+Violations    : 3
+
+Violations by check:
+  Long_Line : 1  [Maintainability/Low]
+  Trailing_Whitespace : 2  [Maintainability/Low]
+
+Violations by software quality:
+  Maintainability : 3
+
+Violations by severity:
+  Low : 3

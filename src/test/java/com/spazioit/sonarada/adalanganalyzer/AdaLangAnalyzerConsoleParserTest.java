@@ -257,7 +257,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesTheAdditionBothToolsProveFromRealAnalyzerOutput() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v --gnatprove-log on the
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v --gnatprove-log on the
     // analyzer's own tests/gnatprove_import fixture, with the checkout directory shortened: the
     // addition at sample.ads:18:7 reads Data (Data'First), an element at an index the analyzer
     // reads in the contents of the array since 1.13.0, and is proved by both tools. Since 1.13.1
@@ -400,7 +400,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesTheLengthChecksOfRealAnalyzerOutput() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v on the analyzer's own
     // tests/verification_length_check_state.adb, with the checkout directory shortened: the
     // length-check kind 1.8.4 added.
     String report = readResource("adalanganalyzer/length-check-console-output.txt");
@@ -452,7 +452,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesAnAda83SourceUnderBothProfilesWithItsStyleFindingsOutOfScope() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --profile=bug-risk,style
+    // The complete output of AdaLang Analyzer 1.20.0 run with --profile=bug-risk,style
     // --style-scope=ada2012 -v on the analyzer's own tests/obsolescent_feature_clean.adb, a source
     // of Ada 83 by its pragma, with the checkout directory shortened. 1.19.0 adds the two profiles,
     // the edition of each source and the scopes: here the style findings are kept to sources of
@@ -477,8 +477,34 @@ class AdaLangAnalyzerConsoleParserTest {
   }
 
   @Test
+  void highlightsWhatTheLineChecksPointAt() {
+    // The complete output of AdaLang Analyzer 1.20.0 run with -checks=Long_Line,Trailing_Whitespace
+    // -v on a source of six lines: blanks end its second line, its third holds only blanks and its
+    // fifth is 144 characters long. Since 1.20.0 the line checks print the line they are about, as
+    // the other checks do, with carets under the blanks or under the characters past the threshold,
+    // and those carets give the range of the issue. A line of blanks alone is the line of the
+    // source all the same: the carets under it are not taken for it.
+    String report = readResource("adalanganalyzer/line-checks-console-output.txt");
+
+    List<AdaLangAnalyzerFinding> findings = parser.parse(report);
+
+    assertThat(findings).hasSize(3).hasSize(parser.reportedViolationCount(report));
+    assertThat(findings)
+      .extracting(
+        AdaLangAnalyzerFinding::ruleId, AdaLangAnalyzerFinding::line, AdaLangAnalyzerFinding::column,
+        AdaLangAnalyzerFinding::highlightLength)
+      .containsExactly(
+        org.assertj.core.groups.Tuple.tuple("Trailing_Whitespace", 2, 21, 3),
+        org.assertj.core.groups.Tuple.tuple("Trailing_Whitespace", 3, 1, 4),
+        org.assertj.core.groups.Tuple.tuple("Long_Line", 5, 121, 24));
+    assertThat(findings)
+      .extracting(AdaLangAnalyzerFinding::source)
+      .containsExactly("X : Integer := 0;", "", "X := 1; -- " + "0".repeat(130));
+  }
+
+  @Test
   void parsesTheReadsOfAnOutActualItsCalleeMayNotHaveWritten() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v on the analyzer's own
     // tests/verification_fp117_unwritten_out.adb, with the checkout directory shortened. Up to
     // 1.8.4 every one of these reads was proved safe: an out actual was taken to be initialized
     // after a call whose callee has a path that returns without writing the parameter.
@@ -565,7 +591,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesAComponentReadInTwoElementsOfAnArray() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v on the analyzer's own
     // tests/verification_fp119_element_component.ads and .adb, with the checkout directory
     // shortened. Up to 1.8.5 a component was one value for every element of its array, and the
     // first two of these obligations were proved safe: an assertion that two elements hold the
@@ -721,7 +747,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesTheReadsOfAnAliasedParameterChangedWithoutItsName() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v on the analyzer's own
     // tests/verification_fp121_aliased_parameter.ads and .adb, with the checkout directory
     // shortened. Up to 1.8.8 an aliased parameter was taken to change only by its own name: read
     // after a write through an access value, or after a call that writes the object given for
@@ -763,7 +789,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void parsesTheItemOfAReadAttributeAsWritten() {
-    // The complete output of AdaLang Analyzer 1.19.1 run with --verify -v on the analyzer's own
+    // The complete output of AdaLang Analyzer 1.20.0 run with --verify -v on the analyzer's own
     // tests/verification_fp122_read_item.adb, with the checkout directory shortened: a procedure
     // that gives its out parameter Item to Character'Read and its out parameter Twice, never
     // assigned, to Character'Write. Up to 1.8.8 the second argument of 'Read was taken for a
@@ -797,7 +823,7 @@ class AdaLangAnalyzerConsoleParserTest {
 
   @Test
   void readsFromTheTextOutputWhatTheJsonReportHas() {
-    // The text output and the --format=json report of the same runs of AdaLang Analyzer 1.19.1.
+    // The text output and the --format=json report of the same runs of AdaLang Analyzer 1.20.0.
     // Only the JSON report has the operation, the assumptions and the subject of an obligation;
     // only the text output has the rule, the advice and the source line of a finding.
     for (String run : List.of(

@@ -110,8 +110,11 @@ final class AdaLangAnalyzerConsoleParser {
         if (qualityMatcher.matches()) {
           pending.softwareQuality = qualityMatcher.group(1).trim();
           pending.qualitySeverity = qualityMatcher.group(2).trim();
-        } else if (pending.readingSource && pending.source.isEmpty()) {
+        } else if (pending.readingSource && !pending.sourceRead) {
+          // The first line after "source:" is the line of the source, even when it holds only
+          // blanks, as the line of a Trailing_Whitespace finding may: the carets follow it.
           pending.source = line.strip();
+          pending.sourceRead = true;
         } else if (pending.readingSource) {
           Matcher caretMatcher = SOURCE_CARET.matcher(line);
           if (caretMatcher.matches()) {
@@ -253,6 +256,7 @@ final class AdaLangAnalyzerConsoleParser {
     private String source = "";
     private int sourceSpanLength = 1;
     private boolean readingSource;
+    private boolean sourceRead;
 
     private PendingFinding(String file, int line, int column, String severity, String message, String ruleId) {
       this.file = file;

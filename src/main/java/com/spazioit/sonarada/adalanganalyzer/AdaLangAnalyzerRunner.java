@@ -41,7 +41,12 @@ final class AdaLangAnalyzerRunner {
     Future<String> output = executor.submit(() -> new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8));
     boolean completed = process.waitFor(configuration.timeoutSeconds(), TimeUnit.SECONDS);
     if (!completed) {
+      // The analyzer runs processes of its own: its workers with --jobs, its solvers with
+      // --verify. Ended with it, they do not go on after the scan. They are listed first,
+      // while they are still its descendants.
+      List<ProcessHandle> descendants = process.descendants().toList();
       process.destroyForcibly();
+      descendants.forEach(ProcessHandle::destroyForcibly);
       executor.shutdownNow();
       String message = "AdaLang Analyzer timed out after " + Duration.ofSeconds(configuration.timeoutSeconds()).toSeconds()
         + " seconds while running: " + String.join(" ", command);

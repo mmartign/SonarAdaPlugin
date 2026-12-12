@@ -248,7 +248,7 @@ clang-analyzer, and is under active development. The plugin can run it during
 the scan, import reports it wrote earlier, or both. Its findings are published
 as Sonar external issues.
 
-This version of the plugin is tested against AdaLang Analyzer 1.19.1. Reports of
+This version of the plugin is tested against AdaLang Analyzer 1.20.0. Reports of
 earlier versions are still imported.
 
 | Property | Default | Purpose |
@@ -330,6 +330,17 @@ URIs its SARIF reports give a file outside that directory.
 **Further arguments.** `extraArgs` takes arguments such as `-X<name>=<value>`
 scenario variables, thresholds, or `--baseline=<file>`. Do not pass `--format`,
 `--output`, or `-q` there: the plugin reads the analyzer's verbose text output.
+
+**Several processes.** From AdaLang Analyzer 1.20.0, `--jobs=<n>` in
+`extraArgs` analyzes the sources in `<n>` processes (`0` or `auto`: one for
+each processor). The report, and so the issues, are those of a single process.
+Each process needs about the memory of a whole run, so choose `<n>` by the
+memory of the scan's machine. When the analyzer outlasts `timeoutSeconds`, the
+plugin ends these processes together with it.
+
+```properties
+sonar.ada.adalang.extraArgs=--jobs=8
+```
 
 **Profiles, editions of Ada and changed code.** From AdaLang Analyzer 1.19.0
 the `bug-risk` profile holds the checks of defects, risks and portability, and

@@ -9,6 +9,39 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.20.0 - 2026-12-12
+
+Aligned with AdaLang Analyzer 1.20.0, which can analyze the sources in
+several processes. The report formats and the rules are those of 1.19.1,
+and the plugin reads the reports as before. On the analyzer's ten
+benchmark corpora, every finding and every obligation of 1.20.0 is the
+one 1.19.1 gave.
+
+- **A faster scan in several processes.** `--jobs=<n>` in `extraArgs`
+  (`0` or `auto`: one process for each processor) analyzes the sources in
+  `<n>` processes, and the report is the one of a single process, so the
+  issues are the same. On the analyzer's ten corpora, `--verify` takes
+  406 s with `--jobs=8` instead of 917 s on macOS. Each process needs
+  about the memory of a whole run (AWS: 0.5 GB in one process, 4.3 GB
+  with `--jobs=8`): choose `<n>` by the memory of the scan's machine.
+- **The analyzer's own processes end with it.** When the analyzer
+  outlasts `timeoutSeconds`, the plugin now ends the processes it started
+  (its workers with `--jobs`, its solvers with `--verify`) together with
+  it; before, they went on after the failed scan.
+- **Line checks.** `Long_Line`, `Trailing_Whitespace`,
+  `Malformed_Requirement_Trace` and `Suppression_Without_Rationale` now
+  print the line they are about, with carets under what they report.
+  When the plugin runs the analyzer, or imports a text report, the issue
+  covers those characters (the part past the length limit, the trailing
+  blanks) instead of the first of them; a line that holds only blanks is
+  read as a line too. A comment `adalang-analyzer: ignore <check>` on the
+  line now suppresses these findings, and their fingerprints change: a
+  `--baseline` file written by an earlier analyzer matches none of them,
+  so they come back as issues until the baseline is written again.
+- **One message.** An `Imprecision` that quotes an error Libadalang raised
+  again from its caches no longer ends in " (memoized)". On the corpora,
+  the text of one AWS issue changes.
+
 ## 1.19.1 - 2026-12-11
 
 Aligned with AdaLang Analyzer 1.19.1, which runs `--verify` faster. The
