@@ -9,6 +9,32 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.20.1 - 2026-12-13
+
+Aligned with AdaLang Analyzer 1.20.1, which proves more under `--verify`.
+The report formats, the rules and the command line are those of 1.20.0,
+and the plugin reads the reports with no change. On the analyzer's
+benchmark corpora run with `--verify` the issues on obligations go from
+25,944 to 25,930: 14 close and none opens. No other issue changes.
+
+- **Fewer unproved issues after a call.** An object declared outside the
+  subprogram verified keeps what is known of it across a call that cannot
+  write it, by what the analyzer knows of the callee's effects or, short
+  of that, by the callee's `Global` aspect, when it gives neither the
+  object nor a state abstraction that holds it the mode `Output` or
+  `In_Out` (`Global => null` and inputs only write nothing; an item
+  without a mode counts as written). Before, every call made every such
+  object unknown again. The 14 issues that close are all in Tokeneer: 9
+  postconditions, 3 range checks, the preservation of a loop invariant
+  and a precondition.
+- **Loops reached from more than one place.** A loop the analyzer
+  summarizes starts from what all the paths that reach it say alike,
+  instead of from nothing known. On the corpora this closes no issue by
+  itself.
+- **`--jobs` from Alire.** Installed with Alire, 1.20.1 is the first
+  analyzer whose `--jobs` workers end when it does; the GitHub archives
+  of 1.20.0 already had that.
+
 ## 1.20.0 - 2026-12-12
 
 Aligned with AdaLang Analyzer 1.20.0, which can analyze the sources in
