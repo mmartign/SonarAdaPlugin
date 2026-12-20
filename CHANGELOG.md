@@ -9,6 +9,39 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.20.2 - 2026-12-20
+
+Aligned with AdaLang Analyzer 1.20.2, which corrects what it got wrong on
+three open-source Ada projects. The report formats, the rules and the
+command line are those of 1.20.1, and the plugin reads the reports with
+no change. On the analyzer's benchmark corpora the issues on obligations
+are the same 25,930. Of the other issues, 12 close and none opens in the
+reports made with `--verify`; in those made with `--recommended`, 10
+close and 4 `Unclosed_File_Handle` open, all 4 right.
+
+- **False issues that close.** Among them `Uninitialized_Output` on a
+  parameter set by a function called in a `return` or an assignment,
+  `Unused_Variable` on names such as `Dummy` and `Ignored`,
+  `Unused_With_Clause` on a clause that only the body of the package
+  needs, `Missing_Global_Contract` on a constant whose value is a call of
+  a function with `Global => null`, and `Same_Operand` on `F /= F`, the
+  test for a NaN.
+- **False definite errors that close.** `X / 1.0e-20` is no longer a
+  division by zero, nor `Post => False` under a precondition a
+  postcondition known to fail. An object whose access value was given to
+  a call, and whose declaration names others too, is unproved instead of
+  a definite initialization error.
+- **Issues that can open.** `Unclosed_File_Handle` on a file left open in
+  a `begin ... exception ... end` block or by one of its handlers, and
+  `Uninitialized_Output` on an out parameter that a return in a block, or
+  a handler that completes, leaves unset.
+- **A reason that is new.** An obligation whose formula passes a million
+  characters is unproved with the reason `term-too-large`, which the
+  issue shows as it shows the others. Before, the analyzer could take
+  gigabytes of memory on such code and the scan with it. The limit is on
+  the size of the formula, not on the time spent: where a scan took very
+  long, `timeoutSeconds` still ends it.
+
 ## 1.20.1 - 2026-12-13
 
 Aligned with AdaLang Analyzer 1.20.1, which proves more under `--verify`.

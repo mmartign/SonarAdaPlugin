@@ -4,7 +4,7 @@
   "structuralCoverageObjective": "none",
   "certificationClaim": "verification support only; not a compliance determination",
   "analysisConfiguration": {
-    "toolVersion": "1.20.1",
+    "toolVersion": "1.20.2",
     "selectedPreset": "verify",
     "enabledRules": [
       "No_Goto",
@@ -67,7 +67,7 @@
     "skippedChecks": 0
   },
   "filesScanned": 1,
-  "newViolations": 18,
+  "newViolations": 20,
   "baselineMatches": 0,
   "proofSummary": {"scope": "bounded scalar verification; unsupported boundaries are explicit", "total": 35, "provedSafe": 22, "definiteError": 1, "unproved": 12, "unreachable": 0, "unsupported": 0},
   "solverStatistics": {"runs": 4, "stoppedByTime": 0},
@@ -76,7 +76,9 @@
     {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 10, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "e5f86df64ab94ae3", "baseline": false, "profile": ""},
     {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 20, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "b9ae8da2649abb1e", "baseline": false, "profile": ""},
     {"ruleId": "No_Goto", "message": "goto statement used", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 23, "column": 10, "severity": "Medium", "quality": "Maintainability", "fingerprint": "3c0e92b56e81e0ff", "baseline": false, "profile": ""},
+    {"ruleId": "Uninitialized_Output", "message": "out parameter 'X' is not initialized on every normal return path", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 30, "column": 31, "severity": "High", "quality": "Reliability", "fingerprint": "225210d523ec3ebe", "baseline": false, "profile": "bug-risk"},
     {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 30, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "fb165bd1ac8fe66b", "baseline": false, "profile": ""},
+    {"ruleId": "Uninitialized_Output", "message": "out parameter 'X' is not initialized on every normal return path", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 40, "column": 30, "severity": "High", "quality": "Reliability", "fingerprint": "7299257df1cd79be", "baseline": false, "profile": "bug-risk"},
     {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 40, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "4e56ecd98b734107", "baseline": false, "profile": ""},
     {"ruleId": "No_Raise", "message": "raise statement used", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 44, "column": 10, "severity": "Low", "quality": "Maintainability", "fingerprint": "d63ed760e1cfe2e5", "baseline": false, "profile": ""},
     {"ruleId": "Missing_Depends_Contract", "message": "subprogram has outputs but no Depends contract", "explanation": "", "evidence": "", "file": "tests/verification_fp117_unwritten_out.adb", "line": 52, "column": 14, "severity": "Medium", "quality": "Maintainability", "fingerprint": "0129be6341fbc79a", "baseline": false, "profile": ""},

@@ -29,6 +29,13 @@ adalang-analyzer [INFO]: Parsing: tests/verification_fp117_unwritten_out.adb
   source:
              goto Done;
              ^^^^^^^^^^
+/checkout/tests/verification_fp117_unwritten_out.adb:30:31: warning: out parameter 'X' is not initialized on every normal return path [Uninitialized_Output]
+  rule: Find out parameters whose complete initialization cannot be established on every normal return path.
+  advice: Assign the complete out parameter on every path before the subprogram returns.
+  quality: Reliability (High)
+  source:
+       procedure Return_In_Block (X : out Integer; C : Boolean) is
+                                  ^
 /checkout/tests/verification_fp117_unwritten_out.adb:30:14: warning: subprogram has outputs but no Depends contract [Missing_Depends_Contract]
   rule: Find subprograms with outputs but no explicit Depends contract, the SPARK aspect for documenting input-to-output dependencies; fires even before SPARK_Mode is adopted, as a readiness check for it.
   advice: Add a Depends aspect documenting the inputs on which each output depends.
@@ -36,6 +43,13 @@ adalang-analyzer [INFO]: Parsing: tests/verification_fp117_unwritten_out.adb
   source:
        procedure Return_In_Block (X : out Integer; C : Boolean) is
                  ^^^^^^^^^^^^^^^
+/checkout/tests/verification_fp117_unwritten_out.adb:40:30: warning: out parameter 'X' is not initialized on every normal return path [Uninitialized_Output]
+  rule: Find out parameters whose complete initialization cannot be established on every normal return path.
+  advice: Assign the complete out parameter on every path before the subprogram returns.
+  quality: Reliability (High)
+  source:
+       procedure Handled_Before (X : out Integer) is
+                                 ^
 /checkout/tests/verification_fp117_unwritten_out.adb:40:14: warning: subprogram has outputs but no Depends contract [Missing_Depends_Contract]
   rule: Find subprograms with outputs but no explicit Depends contract, the SPARK aspect for documenting input-to-output dependencies; fires even before SPARK_Mode is adopted, as a readiness check for it.
   advice: Add a Depends aspect documenting the inputs on which each output depends.
@@ -139,7 +153,7 @@ adalang-analyzer [INFO]: not applying unsupported call postcondition transfer at
 adalang-analyzer [INFO]: not applying unsupported call postcondition transfer at Written (Whole, C)
 
 Files scanned : 1
-Violations    : 18
+Violations    : 20
 
 Proof obligations (bounded scalar verification; unsupported boundaries are explicit):
   Total : 35
@@ -301,13 +315,13 @@ Violations by check:
   No_Raise : 1  [Maintainability/Low]
   Dead_Store : 5  [Maintainability/Medium]
   Missing_Depends_Contract : 10  [Maintainability/Medium]
-  Uninitialized_Output : 1  [Reliability/High]
+  Uninitialized_Output : 3  [Reliability/High]
 
 Violations by software quality:
-  Reliability : 1
+  Reliability : 3
   Maintainability : 17
 
 Violations by severity:
-  High : 1
+  High : 3
   Medium : 16
   Low : 1
