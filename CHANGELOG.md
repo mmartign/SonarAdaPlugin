@@ -9,6 +9,28 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## 1.20.3 - 2026-12-26
+
+Aligned with AdaLang Analyzer 1.20.3, which corrects what it got wrong on
+SweetAda, an open-source framework for Ada systems on bare hardware.
+The report formats, the rules and the command line are those of 1.20.2,
+and the plugin reads the reports with no change. On the analyzer's
+benchmark corpora the issues on obligations are the same 25,930. Of the
+other issues, 1 closes in the reports made with `--verify` and 11 close
+in those made with `--recommended`; none opens.
+
+- **False issues that close.** `Unused_Variable`, `Unused_Parameter`,
+  `Dead_Store` and `Overwritten_Assignment` on what is declared
+  `with Unreferenced` or `with Unused`, or named in the pragma;
+  `Dead_Store` and `Overwritten_Assignment` on a value stored through a
+  renaming of a part of an object that is read under another name;
+  `Uninitialized_Output` on an out parameter that a machine code
+  insertion writes; and `Unused_With_Clause` on a clause that only a
+  subunit needs.
+- **Nothing to see for new obligations.** The report of `--verify` now has
+  the reads of `@` in assignments such as `Head := @.all.Next;`, as
+  unsupported. The plugin raises no issue on an unsupported obligation.
+
 ## 1.20.2 - 2026-12-20
 
 Aligned with AdaLang Analyzer 1.20.2, which corrects what it got wrong on
