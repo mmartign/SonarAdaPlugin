@@ -9,24 +9,6 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
-## Unreleased
-
-- **A clear message when Libadalang cannot be loaded.** A scan without the
-  native libraries still fails, now with the reason, the
-  `java.library.path` in use and what to install, instead of a bare
-  `UnsatisfiedLinkError`. With the new
-  `sonar.ada.libadalang.failOnError=false`, the scan skips the built-in
-  analysis with a warning and still runs the other integrations. A project
-  with no Ada file no longer needs the libraries.
-- **The plugin builds from a fresh clone.** Maven stopped with "Could not
-  resolve dependencies [...] com.adacore:libadalang", because the Java
-  bindings are not on Maven Central. They are now in the repository.
-- **A script builds the native libraries for Linux.**
-  `scripts/build-native-libs-linux.sh` builds them from their sources, for
-  Linux x86-64 with the GNU C library 2.34 or later when run on Ubuntu 22.04.
-- **The Linux scanner wrapper works through a link on `PATH`,** as the README
-  suggests, instead of stopping because it did not find its helper script.
-
 ## 1.20.3 - 2026-12-26
 
 Aligned with AdaLang Analyzer 1.20.3, which corrects what it got wrong on
@@ -48,6 +30,24 @@ in those made with `--recommended`; none opens.
 - **Nothing to see for new obligations.** The report of `--verify` now has
   the reads of `@` in assignments such as `Head := @.all.Next;`, as
   unsupported. The plugin raises no issue on an unsupported obligation.
+
+Added on 2026-12-28, in the plugin itself:
+
+- **A clear message when Libadalang cannot be loaded.** A scan without the
+  native libraries still fails, now with the reason, the
+  `java.library.path` in use and what to install, instead of a bare
+  `UnsatisfiedLinkError`. With the new
+  `sonar.ada.libadalang.failOnError=false`, the scan skips the built-in
+  analysis with a warning and still runs the other integrations. A project
+  with no Ada file no longer needs the libraries.
+- **The plugin builds from a fresh clone.** Maven stopped with "Could not
+  resolve dependencies [...] com.adacore:libadalang", because the Java
+  bindings are not on Maven Central. They are now in the repository.
+- **A script builds the native libraries for Linux.**
+  `scripts/build-native-libs-linux.sh` builds them from their sources, for
+  Linux x86-64 with the GNU C library 2.34 or later when run on Ubuntu 22.04.
+- **The Linux scanner wrapper works through a link on `PATH`,** as the README
+  suggests, instead of stopping because it did not find its helper script.
 
 ## 1.20.2 - 2026-12-20
 
