@@ -24,6 +24,8 @@ Versions before 1.8.3 are in the git history.
 - **A script builds the native libraries for Linux.**
   `scripts/build-native-libs-linux.sh` builds them from their sources, for
   Linux x86-64 with the GNU C library 2.34 or later when run on Ubuntu 22.04.
+- **The Linux scanner wrapper works through a link on `PATH`,** as the README
+  suggests, instead of stopping because it did not find its helper script.
 
 ## 1.20.3 - 2026-12-26
 

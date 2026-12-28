@@ -17,7 +17,8 @@
 #
 set -euo pipefail
 
-script_dir=$(cd "$(dirname "$0")" && pwd)
+# Through any links to this script: the README suggests one on PATH.
+script_dir=$(dirname "$(readlink -f "$0")")
 native_path=${SONAR_ADA_NATIVE_PATH:-/opt/libadalang-jni-libs}
 if [[ -n "${SONAR_SCANNER_BIN:-}" ]]; then
   scanner_bin=$SONAR_SCANNER_BIN
