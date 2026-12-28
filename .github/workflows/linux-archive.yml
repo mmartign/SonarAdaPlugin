@@ -1,0 +1,145 @@
+name: Linux archive
+
+# Builds the ready-to-install archive for Linux x86-64 (see packaging/linux),
+# with the native libraries of native-libs-linux.yml and the released AdaLang
+# Analyzer. Then installs it on each supported distribution, and scans a
+# project with it against a SonarQube server. The archive is kept as a workflow
+# artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      native_run:
+        description: Run of native-libs-linux.yml to take the libraries from (default, the last that passed)
+  push:
+    paths:
+      - packaging/linux/**
+      - .github/workflows/linux-archive.yml
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NATIVE_RUN: ${{ inputs.native_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the plugin
+        run: mvn -B -P skip-native-tests package
+      - name: Download the native libraries and AdaLang Analyzer
+        run: |
+          run=${NATIVE_RUN:-$(gh run list --workflow native-libs-linux.yml --status success -L 1 --json databaseId --jq '.[0].databaseId')}
+          echo "Native libraries of run $run"
+          gh run download "$run" -n native-libs-linux-x86_64 -D parts
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          gh release download "v$version" -R mmartign/AdaLang_Analyzer -p '*linux-x86_64.tar.gz' -O parts/analyzer.tar.gz
+      - name: Assemble the archive
+        run: packaging/linux/make-archive.sh parts/native-libs-linux-x86_64.tar.gz parts/analyzer.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonar-ada-plugin-linux-x86_64
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error
+
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: registry.access.redhat.com/ubi9/ubi
+            name: RHEL 9
+            java: dnf -y -q install java-21-openjdk-headless
+          - image: debian:12
+            name: Debian 12
+            java: apt-get -qq update && apt-get -qq -y install libstdc++6
+          - image: ubuntu:22.04
+            name: Ubuntu 22.04
+            java: apt-get -qq update && apt-get -qq -y install openjdk-21-jre-headless
+    name: Install on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonar-ada-plugin-linux-x86_64
+          path: archive
+      - name: Check the archive
+        run: cd archive && sha256sum -c ./*.sha256
+      - name: Install and self-test
+        run: |
+          docker run --rm -v "$PWD:/work:ro" -v "$JAVA_HOME:/jdk:ro" "${{ matrix.image }}" sh -ec '
+            { ${{ matrix.java }}; } >/tmp/log 2>&1 || { cat /tmp/log; exit 1; }
+            command -v java >/dev/null || export JAVA_HOME=/jdk
+            grep PRETTY /etc/os-release; ldd --version | head -n1
+            cd /tmp && tar -xzf /work/archive/*.tar.gz && cd sonar-ada-plugin-*/
+            ./install.sh && /opt/sonar-ada/self-test.sh'
+
+  scan:
+    needs: build
+    name: Scan from RHEL 9
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SONAR_HOST_URL: http://localhost:9000
+      SCANNER: sonar-scanner-cli-8.5.0.16571
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonar-ada-plugin-linux-x86_64
+          path: archive
+      - name: Download SonarScanner
+        run: |
+          tar -xzf archive/*.tar.gz -C archive
+          curl -fsSLo scanner.zip "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/$SCANNER.zip"
+          unzip -q scanner.zip && mv sonar-scanner-*/ scanner
+      - name: Start SonarQube with the plugin
+        run: |
+          jar=$(echo "$PWD"/archive/sonar-ada-plugin-*/plugin/*.jar)
+          docker run -d --name sonarqube -p 9000:9000 -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true \
+            -v "$jar:/opt/sonarqube/extensions/plugins/$(basename "$jar"):ro" sonarqube:community
+          for _ in $(seq 90); do
+            [[ "$(curl -s $SONAR_HOST_URL/api/system/status | jq -r .status 2>/dev/null)" == UP ]] && break
+            sleep 2
+          done
+          curl -s $SONAR_HOST_URL/api/system/status; echo
+          curl -s -u admin:admin $SONAR_HOST_URL/api/plugins/installed | jq -r '.plugins[] | select(.key=="ada") | "plugin \(.key) \(.version)"'
+          token=$(curl -s -u admin:admin -X POST "$SONAR_HOST_URL/api/user_tokens/generate" -d name=scan -d type=GLOBAL_ANALYSIS_TOKEN | jq -r .token)
+          user=$(curl -s -u admin:admin -X POST "$SONAR_HOST_URL/api/user_tokens/generate" -d name=check -d type=USER_TOKEN | jq -r .token)
+          [[ "$token" != null && "$user" != null ]]
+          echo "SCAN_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "SONAR_TOKEN=$user" >> "$GITHUB_ENV"
+      - name: Scan
+        run: |
+          docker run --rm --network host -v "$PWD:/work:ro" \
+            -e SONAR_HOST_URL -e SONAR_TOKEN="$SCAN_TOKEN" -e SONAR_SCANNER_BIN=/work/scanner/bin/sonar-scanner \
+            registry.access.redhat.com/ubi9/ubi sh -ec '
+              dnf -y -q install java-21-openjdk-headless >/tmp/log 2>&1 || { cat /tmp/log; exit 1; }
+              /work/archive/sonar-ada-plugin-*/install.sh
+              /work/packaging/linux/test/scan.sh /opt/sonar-ada /work/packaging/linux/test/project'
+      - name: Check the results on the server
+        run: packaging/linux/test/check-results.sh
+      - name: Server log
+        if: failure()
+        run: docker logs sonarqube 2>&1 | tail -40

@@ -46,6 +46,9 @@ Added on 2026-12-28, in the plugin itself:
 - **A script builds the native libraries for Linux.**
   `scripts/build-native-libs-linux.sh` builds them from their sources, for
   Linux x86-64 with the GNU C library 2.34 or later when run on Ubuntu 22.04.
+- **An archive to install on Linux x86-64,** with the plugin, the native
+  libraries and AdaLang Analyzer, an installer and a self-test. See
+  `packaging/linux`.
 - **The Linux scanner wrapper works through a link on `PATH`,** as the README
   suggests, instead of stopping because it did not find its helper script.
 

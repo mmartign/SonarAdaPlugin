@@ -244,6 +244,25 @@ test with them, the native ones included.
 
 ## Install
 
+### On Linux x86-64, from the archive
+
+The archive has all the scanner host needs beside Java and SonarScanner: the
+plugin, the native libraries and AdaLang Analyzer. Nothing has to be compiled.
+It runs on Red Hat Enterprise Linux 9 (tested on 9.9), Debian 12, Ubuntu 22.04,
+or later. The [Linux archive](.github/workflows/linux-archive.yml) workflow
+builds and tests it, and keeps it as an artifact of the run. Unpack it, then:
+
+```bash
+./install.sh
+/opt/sonar-ada/self-test.sh
+```
+
+Scan with `/opt/sonar-ada/sonar-scanner-ada` in place of `sonar-scanner`. The
+archive's README has the options, and
+[`packaging/linux`](packaging/linux) is what makes it.
+
+### The plugin alone
+
 Copy the generated JAR to the SonarQube Server plugin directory and restart SonarQube:
 
 ```bash
