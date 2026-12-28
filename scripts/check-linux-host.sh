@@ -58,6 +58,8 @@ for program in adalang_analyzer z3 cvc5; do
   check "$program runs" "$analyzer/$program" --version
 done
 check "AdaLang Analyzer analyzes a file" analyzes
+# Without the libraries, the tests must fail, not be skipped.
+export SONAR_ADA_REQUIRE_NATIVE=true
 check "the plugin analyzes Ada with Libadalang" \
   java "-Djava.library.path=$native" -jar "$test_dir/junit.jar" execute \
   --disable-banner --details=tree --fail-if-no-tests \

@@ -164,7 +164,8 @@
       adalang_jni/langkit_sigsegv_handler libraries. Used by CI runners that
       have the libadalang Java bindings on the compile classpath but not the
       native libraries described in the README's "Libadalang's Java API"
-      section. Local builds are unaffected: `mvn test` still runs everything.
+      section. Local builds do not need it: `mvn test` skips
+      that test by itself where the libraries are not installed.
     -->
     <profile>
       <id>skip-native-tests</id>

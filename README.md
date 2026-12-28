@@ -222,8 +222,10 @@ are elsewhere, as in the macOS recipe above, pass their directories:
 mvn -DargLine="--enable-native-access=ALL-UNNAMED -Djava.library.path=$native_path" clean package
 ```
 
-Without the native libraries, `mvn -P skip-native-tests clean package` builds
-the plugin and runs every test except `LibadalangAnalyzerTest`.
+Where they are not installed, the tests that need them, those of
+`LibadalangAnalyzerTest`, are skipped. Set `SONAR_ADA_REQUIRE_NATIVE=true` in the
+environment to make them fail instead. `mvn -P skip-native-tests clean package`
+leaves them out even where the libraries are installed.
 
 The plugin JAR is created under `target/`.
 
@@ -249,21 +251,28 @@ test with them, the native ones included.
 The archive has all the scanner host needs beside Java and SonarScanner: the
 plugin, the native libraries and AdaLang Analyzer. Nothing has to be compiled.
 It runs on Red Hat Enterprise Linux 9 (tested on 9.9), Debian 12, Ubuntu 22.04,
-or later. The [Linux archive](.github/workflows/linux-archive.yml) workflow
-builds and tests it, and keeps it as an artifact of the run. Unpack it, then:
+or later. Download `sonar-ada-plugin-<version>-linux-x86_64.tar.gz` from the
+[latest release](https://github.com/mmartign/SonarAdaPlugin/releases/latest),
+then:
 
 ```bash
+tar -xzf sonar-ada-plugin-*-linux-x86_64.tar.gz
+cd sonar-ada-plugin-*-linux-x86_64
 ./install.sh
 /opt/sonar-ada/self-test.sh
 ```
 
 Scan with `/opt/sonar-ada/sonar-scanner-ada` in place of `sonar-scanner`. The
 archive's README has the options, and
-[`packaging/linux`](packaging/linux) is what makes it.
+[`packaging/linux`](packaging/linux) is what makes it. The
+[Linux archive](.github/workflows/linux-archive.yml) workflow builds and tests
+it.
 
 ### The plugin alone
 
-Copy the generated JAR to the SonarQube Server plugin directory and restart SonarQube:
+Copy the JAR, from the
+[latest release](https://github.com/mmartign/SonarAdaPlugin/releases/latest) or
+your own build, to the SonarQube Server plugin directory and restart SonarQube:
 
 ```bash
 cp target/sonar-ada-plugin-1.20.3.jar "$SONARQUBE_HOME/extensions/plugins/"

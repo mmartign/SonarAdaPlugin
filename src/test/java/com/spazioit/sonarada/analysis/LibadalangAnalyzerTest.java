@@ -17,19 +17,53 @@
 package com.spazioit.sonarada.analysis;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.spazioit.sonarada.AdaRule;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for the {@link LibadalangAnalyzer}.
+ * Tests for the {@link LibadalangAnalyzer}. They are skipped where the native
+ * Libadalang libraries are not installed, unless the environment variable
+ * SONAR_ADA_REQUIRE_NATIVE is "true".
  */
 class LibadalangAnalyzerTest {
 
-  private final LibadalangAnalyzer analyzer = new LibadalangAnalyzer();
+  private static boolean reasonShown;
+
+  private LibadalangAnalyzer analyzer;
+
+  /** Only a missing library skips the tests: one that does not load fails them. */
+  @BeforeEach
+  void createAnalyzer() {
+    if (!Boolean.parseBoolean(System.getenv("SONAR_ADA_REQUIRE_NATIVE"))) {
+      assumeInstalled();
+    }
+    analyzer = new LibadalangAnalyzer();
+  }
+
+  private static void assumeInstalled() {
+    String libraryPath = System.getProperty("java.library.path", "");
+    String library = System.mapLibraryName("adalang_jni");
+    boolean installed = Arrays.stream(libraryPath.split(File.pathSeparator))
+      .anyMatch(directory -> Files.exists(Path.of(directory, library)));
+    String reason = library + " is not in java.library.path (" + libraryPath
+      + "): see \"Native libraries\" in README.md";
+    if (!installed && !reasonShown) {
+      // Maven counts the skipped tests, but does not say why.
+      reasonShown = true;
+      System.out.println("LibadalangAnalyzerTest is skipped: " + reason);
+    }
+    assumeTrue(installed, reason);
+  }
 
   /**
    * Verifies that the analyzer correctly detects a range of built-in rule violations

@@ -53,6 +53,8 @@ jobs:
       # The build is moved away first, so that a library that still looked for
       # another one there would not load.
       - name: Run all the tests with them
+        env:
+          SONAR_ADA_REQUIRE_NATIVE: 'true'
         run: |
           mv "$RUNNER_TEMP/work" "$RUNNER_TEMP/work-moved"
           mvn -B -DargLine="-Djava.library.path=$RUNNER_TEMP/native" test

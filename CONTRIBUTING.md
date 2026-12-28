@@ -26,14 +26,9 @@ mvn test
 ```
 
 runs the full test suite. If you don't have the native Libadalang libraries
-installed locally, you can still build and run everything except the tests
-in `LibadalangAnalyzerTest`:
-
-```bash
-mvn -P skip-native-tests test
-```
-
-This is the same profile used by [CI](README.md#continuous-integration).
+installed locally, the tests in `LibadalangAnalyzerTest` are skipped.
+[CI](README.md#continuous-integration) leaves them out with
+`mvn -P skip-native-tests test`.
 
 ## Submitting a pull request
 
