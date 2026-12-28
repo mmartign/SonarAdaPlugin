@@ -167,15 +167,20 @@ make -B -C "$libadalang_dir/java" \
     -L$libadalang_dir/lib/relocatable/prod$rpath_flags"
 ```
 
-Verify the two entry libraries and run tests with their directories exposed
-to the forked test JVM:
+Verify the three libraries the plugin loads, including the signal handler from
+the Langkit support checkout, and run tests with their directories exposed to
+the forked test JVM. Adjust the Langkit support path for another checkout:
 
 ```bash
+langkit_dir=/Users/mmartign/langkit_support_26.0.0_1745168f
+
 file \
   "$libadalang_dir/lib/relocatable/prod/libadalang.dylib" \
-  "$libadalang_dir/java/jni/libadalang_jni.dylib"
+  "$libadalang_dir/java/jni/libadalang_jni.dylib" \
+  "$langkit_dir/sigsegv_handler/lib/liblangkit_sigsegv_handler.dylib"
 
 native_path="$libadalang_dir/java/jni:$libadalang_dir/lib/relocatable/prod"
+native_path="$native_path:$langkit_dir/sigsegv_handler/lib"
 mvn -DargLine="--enable-native-access=ALL-UNNAMED -Djava.library.path=$native_path" test
 ```
 
