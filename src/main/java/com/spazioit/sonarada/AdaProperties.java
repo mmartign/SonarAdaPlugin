@@ -27,6 +27,8 @@ public final class AdaProperties {
   public static final String DEFAULT_FILE_SUFFIXES = ".adb,.ads,.ada";
   public static final String[] DEFAULT_FILE_SUFFIXES_ARRAY = {".adb", ".ads", ".ada"};
 
+  public static final String LIBADALANG_FAIL_ON_ERROR_KEY = "sonar.ada.libadalang.failOnError";
+
   public static final String ADACONTROL_ENABLED_KEY = "sonar.ada.adacontrol.enabled";
   public static final String ADACONTROL_EXECUTABLE_KEY = "sonar.ada.adacontrol.executable";
   public static final String ADACONTROL_RULES_FILE_KEY = "sonar.ada.adacontrol.rulesFile";
@@ -61,6 +63,16 @@ public final class AdaProperties {
         .category(CATEGORY)
         .defaultValue(DEFAULT_FILE_SUFFIXES)
         .type(PropertyType.STRING)
+        .build(),
+      PropertyDefinition.builder(LIBADALANG_FAIL_ON_ERROR_KEY)
+        .name("Fail analysis when Libadalang cannot be loaded")
+        .description("Fail the Sonar scan when the native Libadalang libraries cannot be loaded on the scanner machine. "
+          + "When disabled, the built-in rules, metrics, highlighting, and duplication detection are skipped with a warning, "
+          + "and issues that the built-in rules raised in earlier scans are closed.")
+        .category(CATEGORY)
+        .subCategory("Libadalang")
+        .defaultValue("true")
+        .type(PropertyType.BOOLEAN)
         .build(),
       PropertyDefinition.builder(ADACONTROL_ENABLED_KEY)
         .name("Run AdaControl")

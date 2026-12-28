@@ -52,6 +52,18 @@ public final class LibadalangAnalyzer {
     "terminate", "then", "type", "until", "use", "when", "while", "with", "xor"
   );
 
+  /**
+   * Creates an analyzer once the native libraries are known to load, so that a
+   * missing library is reported before any file is analyzed.
+   *
+   * @throws LinkageError if the native Libadalang libraries cannot be loaded
+   */
+  public static LibadalangAnalyzer load() {
+    LibadalangAnalyzer analyzer = new LibadalangAnalyzer();
+    AnalysisContext.create().close();
+    return analyzer;
+  }
+
   public AdaAnalysis analyze(String source, AdaAnalysisConfig config) {
     try (AnalysisContext context = AnalysisContext.create()) {
       AnalysisUnit unit = context.getUnitFromBuffer(source, "file.adb", "UTF-8", GrammarRule.COMPILATION_RULE);

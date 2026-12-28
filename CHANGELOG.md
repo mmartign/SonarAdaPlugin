@@ -9,6 +9,16 @@ analyzer itself changed is in
 [its own changelog](https://github.com/mmartign/AdaLang_Analyzer/blob/main/CHANGELOG.md).
 Versions before 1.8.3 are in the git history.
 
+## Unreleased
+
+- **A clear message when Libadalang cannot be loaded.** A scan without the
+  native libraries still fails, now with the reason, the
+  `java.library.path` in use and what to install, instead of a bare
+  `UnsatisfiedLinkError`. With the new
+  `sonar.ada.libadalang.failOnError=false`, the scan skips the built-in
+  analysis with a warning and still runs the other integrations. A project
+  with no Ada file no longer needs the libraries.
+
 ## 1.20.3 - 2026-12-26
 
 Aligned with AdaLang Analyzer 1.20.3, which corrects what it got wrong on

@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.sonar.api.batch.fs.FilePredicates;
 import org.sonar.api.batch.fs.InputFile;
 import org.sonar.api.batch.rule.ActiveRule;
@@ -41,6 +42,7 @@ import org.sonar.api.batch.sensor.highlighting.TypeOfText;
 import org.sonar.api.batch.sensor.issue.NewIssue;
 import org.sonar.api.batch.sensor.issue.NewIssueLocation;
 import org.sonar.api.measures.CoreMetrics;
+import org.sonar.api.notifications.AnalysisWarnings;
 import org.sonar.api.rule.RuleKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,7 +51,17 @@ public final class AdaSensor implements Sensor {
 
   private static final Logger LOG = LoggerFactory.getLogger(AdaSensor.class);
 
-  private final LibadalangAnalyzer analyzer = new LibadalangAnalyzer();
+  private final AnalysisWarnings analysisWarnings;
+  private final Supplier<LibadalangAnalyzer> analyzerLoader;
+
+  public AdaSensor(AnalysisWarnings analysisWarnings) {
+    this(analysisWarnings, LibadalangAnalyzer::load);
+  }
+
+  AdaSensor(AnalysisWarnings analysisWarnings, Supplier<LibadalangAnalyzer> analyzerLoader) {
+    this.analysisWarnings = analysisWarnings;
+    this.analyzerLoader = analyzerLoader;
+  }
 
   @Override
   public void describe(SensorDescriptor descriptor) {
@@ -70,6 +82,17 @@ public final class AdaSensor implements Sensor {
         predicates.hasType(InputFile.Type.MAIN)
       )
     );
+    if (!inputFiles.iterator().hasNext()) {
+      return;
+    }
+
+    LibadalangAnalyzer analyzer;
+    try {
+      analyzer = analyzerLoader.get();
+    } catch (LinkageError e) {
+      reportLoadFailure(context, e);
+      return;
+    }
     AdaAnalysisConfig config = analysisConfig(context);
 
     int count = 0;
@@ -77,14 +100,32 @@ public final class AdaSensor implements Sensor {
       if (context.isCancelled()) {
         break;
       }
-      analyzeFile(context, inputFile, config);
+      analyzeFile(context, analyzer, inputFile, config);
       count++;
     }
 
     LOG.info("Ada analysis completed for {} file(s)", count);
   }
 
-  private void analyzeFile(SensorContext context, InputFile inputFile, AdaAnalysisConfig config) {
+  private void reportLoadFailure(SensorContext context, LinkageError error) {
+    // An exception thrown while a class is initialized is wrapped, without a message of its own.
+    Throwable reason = error.getCause() == null ? error : error.getCause();
+    String message = "Unable to load the native Libadalang libraries: " + reason
+      + ". Install libadalang_jni and the libraries it depends on, built for "
+      + System.getProperty("os.name") + " " + System.getProperty("os.arch")
+      + ", in a directory of the scanner's java.library.path (now '" + System.getProperty("java.library.path")
+      + "'). On GNU/Linux, start the scan with scripts/sonar-scanner-linux.sh. See the plugin's README.";
+    if (context.config().getBoolean(AdaProperties.LIBADALANG_FAIL_ON_ERROR_KEY).orElse(true)) {
+      throw new IllegalStateException(message + " To scan without the built-in Ada analysis, set "
+        + AdaProperties.LIBADALANG_FAIL_ON_ERROR_KEY + "=false.", error);
+    }
+    LOG.warn("{} The built-in Ada analysis is skipped.", message);
+    LOG.debug("Libadalang load failure", error);
+    analysisWarnings.addUnique("The built-in Ada analysis was skipped because the native Libadalang libraries could not be "
+      + "loaded: this analysis has no issues of the built-in Ada rules and no Ada metrics. See the scanner log.");
+  }
+
+  private static void analyzeFile(SensorContext context, LibadalangAnalyzer analyzer, InputFile inputFile, AdaAnalysisConfig config) {
     try {
       AdaAnalysis analysis = analyzer.analyze(inputFile.contents(), config);
       saveMetrics(context, inputFile, analysis.metrics());

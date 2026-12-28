@@ -68,6 +68,14 @@ native dependencies must be built by the matching local toolchain and be
 available through `java.library.path` on the scanner/SonarQube host. On macOS,
 the plugin also loads Langkit's `langkit_sigsegv_handler` before `adalang_jni`.
 
+When the native libraries cannot be loaded, the scan fails with a message that
+gives the reason and the `java.library.path` in use. Set
+`sonar.ada.libadalang.failOnError=false` to log a warning and go on instead.
+The AdaLang Analyzer, AdaControl, and GNATtest integrations still run, but the
+built-in rules, metrics, highlighting, and duplication detection are skipped,
+and SonarQube closes the issues that the built-in rules raised in earlier scans.
+The skipped analysis is also shown as a warning on the project in SonarQube.
+
 ### Native libraries on GNU/Linux
 
 Place `libadalang_jni.so` and its native dependencies in a common directory
