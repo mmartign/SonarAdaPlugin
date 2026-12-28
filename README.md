@@ -45,8 +45,13 @@ Verify that Maven uses the expected JDK with `mvn --version` before building.
 
 ### Libadalang Java API
 
-Install the generated Java API from the local Libadalang and Langkit source
-trees into the project-local Maven repository:
+The Java bindings of Libadalang and Langkit are not on Maven Central. They are
+in [`maven-bindings`](maven-bindings), where Maven finds them: a build needs no
+preparation.
+
+To rebuild them, for instance for another release of Libadalang, install them
+from the local Libadalang and Langkit source trees into the project-local Maven
+repository:
 
 ```bash
 ./scripts/install-local-libadalang.sh
@@ -62,6 +67,8 @@ paths or environment-variable overrides. The retargeted artifacts have
 source-specific versions, so Maven cannot confuse them with incompatible or
 older AdaCore artifacts. Maven is configured to use this project's
 `.m2/repository` as its local cache and does not fall back to `~/.m2`.
+Copy the new JAR and POM files from there to `maven-bindings`, each with its
+SHA-1 checksum in a `.sha1` file beside it.
 
 Libadalang's Java API requires the native `adalang_jni` library. It and its
 native dependencies must be built by the matching local toolchain and be
@@ -216,12 +223,9 @@ libraries described above. Every other unit test runs for real. Locally,
 `mvn test` still runs the full suite, native tests included, once the native
 libraries are set up per this README.
 
-The libadalang/langkit_support Java bindings jars are published as assets on
-the [`ci-deps-libadalang-26.0.0-75276b8d-java21`](https://github.com/mmartign/SonarAdaPlugin/releases/tag/ci-deps-libadalang-26.0.0-75276b8d-java21)
-release for the workflow to download. When `libadalang.version` in `pom.xml`
-changes, rebuild the bindings locally per this README, publish a new release
-with the new jars, and update the version/tag in
-`.github/workflows/ci.yml` to match.
+The workflow that builds the Linux native libraries,
+[`native-libs-linux.yml`](.github/workflows/native-libs-linux.yml), runs every
+test with them, the native ones included.
 
 ## Install
 

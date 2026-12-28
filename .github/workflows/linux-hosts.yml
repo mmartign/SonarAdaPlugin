@@ -18,9 +18,6 @@ permissions:
   actions: read
 
 env:
-  LIBADALANG_VERSION: 26.0.0-75276b8d-java21
-  LANGKIT_SUPPORT_VERSION: 26.0.0-1745168f-java21
-  CI_DEPS_RELEASE_TAG: ci-deps-libadalang-26.0.0-75276b8d-java21
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -61,17 +58,6 @@ jobs:
           version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
           gh release download "v$version" -R mmartign/AdaLang_Analyzer -p '*linux-x86_64.tar.gz' -O check/analyzer.tar.gz
           tar -xzf check/analyzer.tar.gz -C check/analyzer --strip-components=1
-
-      # As in ci.yml.
-      - name: Install libadalang Java bindings
-        run: |
-          staging_dir=$(mktemp -d)
-          gh release download "$CI_DEPS_RELEASE_TAG" --dir "$staging_dir" \
-            --pattern "libadalang-*" --pattern "langkit_support-*"
-          repo=.m2/repository/com/adacore
-          mkdir -p "$repo/libadalang/$LIBADALANG_VERSION" "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION"
-          mv "$staging_dir"/libadalang-* "$repo/libadalang/$LIBADALANG_VERSION/"
-          mv "$staging_dir"/langkit_support-* "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION/"
 
       - name: Compile the tests
         run: |

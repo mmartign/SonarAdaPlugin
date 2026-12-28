@@ -18,6 +18,9 @@ Versions before 1.8.3 are in the git history.
   `sonar.ada.libadalang.failOnError=false`, the scan skips the built-in
   analysis with a warning and still runs the other integrations. A project
   with no Ada file no longer needs the libraries.
+- **The plugin builds from a fresh clone.** Maven stopped with "Could not
+  resolve dependencies [...] com.adacore:libadalang", because the Java
+  bindings are not on Maven Central. They are now in the repository.
 
 ## 1.20.3 - 2026-12-26
 

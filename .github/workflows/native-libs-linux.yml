@@ -14,11 +14,6 @@ on:
 permissions:
   contents: read
 
-env:
-  LIBADALANG_VERSION: 26.0.0-75276b8d-java21
-  LANGKIT_SUPPORT_VERSION: 26.0.0-1745168f-java21
-  CI_DEPS_RELEASE_TAG: ci-deps-libadalang-26.0.0-75276b8d-java21
-
 jobs:
   build:
     # The oldest supported Ubuntu runner, for the oldest C library the
@@ -45,19 +40,6 @@ jobs:
         run: |
           sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y libgmp-dev patchelf
-
-      # As in ci.yml.
-      - name: Install libadalang Java bindings
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          staging_dir=$(mktemp -d)
-          gh release download "$CI_DEPS_RELEASE_TAG" --dir "$staging_dir" \
-            --pattern "libadalang-*" --pattern "langkit_support-*"
-          repo=.m2/repository/com/adacore
-          mkdir -p "$repo/libadalang/$LIBADALANG_VERSION" "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION"
-          mv "$staging_dir"/libadalang-* "$repo/libadalang/$LIBADALANG_VERSION/"
-          mv "$staging_dir"/langkit_support-* "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION/"
 
       - name: Build the plugin JAR
         run: mvn -B -DskipTests package

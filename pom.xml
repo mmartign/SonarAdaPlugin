@@ -43,6 +43,20 @@
     <argLine>-Djava.library.path=/opt/libadalang-jni-libs</argLine>
   </properties>
 
+  <repositories>
+    <!-- The Libadalang Java bindings, which are not on Maven Central. -->
+    <repository>
+      <id>maven-bindings</id>
+      <url>file://${project.basedir}/maven-bindings</url>
+      <releases>
+        <checksumPolicy>fail</checksumPolicy>
+      </releases>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+
   <dependencies>
     <dependency>
       <groupId>org.sonarsource.api.plugin</groupId>
