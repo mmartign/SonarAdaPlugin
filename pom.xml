@@ -39,6 +39,8 @@
     <junit.version>5.14.0</junit.version>
     <assertj.version>3.27.6</assertj.version>
     <libadalang.version>26.0.0-75276b8d-java21</libadalang.version>
+    <!-- Options of the test JVM: a property, so that -DargLine=... replaces it. -->
+    <argLine>-Djava.library.path=/opt/libadalang-jni-libs</argLine>
   </properties>
 
   <dependencies>
@@ -118,7 +120,6 @@
         <version>3.5.4</version>
         <configuration>
           <useModulePath>false</useModulePath>
-          <argLine>-Djava.library.path=/opt/libadalang-jni-libs</argLine>
           <environmentVariables>
             <LD_LIBRARY_PATH>/opt/libadalang-jni-libs</LD_LIBRARY_PATH>
           </environmentVariables>
