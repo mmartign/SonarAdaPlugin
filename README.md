@@ -85,7 +85,22 @@ The skipped analysis is also shown as a warning on the project in SonarQube.
 
 ### Native libraries on GNU/Linux
 
-Place `libadalang_jni.so` and its native dependencies in a common directory
+`scripts/build-native-libs-linux.sh` builds `libadalang_jni.so` and everything
+it depends on from pinned sources, on Linux x86-64:
+
+```bash
+mvn -P skip-native-tests clean package
+./scripts/build-native-libs-linux.sh \
+  target/sonar-ada-plugin-1.20.3.jar /opt/libadalang-jni-libs
+```
+
+It needs Alire 2.1, a JDK (`JAVA_HOME`), the GMP development files, `patchelf`
+and `unzip`, and downloads the compiler and the sources itself. The output
+directory must be empty. The libraries need the C library of the host that
+built them, or a later one: built on Ubuntu 22.04, they are tested on Red Hat
+Enterprise Linux 9.9 and Debian 12.
+
+To use libraries built in another way, place `libadalang_jni.so` and its native dependencies in a common directory
 such as `/opt/libadalang-jni-libs`. GNAT and HotSpot both use `SIGSEGV`, so the
 scanner must start with HotSpot's `libjsig.so` signal-chaining library
 preloaded and `-XX:+UseSignalChaining` enabled. The included wrapper configures

@@ -21,6 +21,9 @@ Versions before 1.8.3 are in the git history.
 - **The plugin builds from a fresh clone.** Maven stopped with "Could not
   resolve dependencies [...] com.adacore:libadalang", because the Java
   bindings are not on Maven Central. They are now in the repository.
+- **A script builds the native libraries for Linux.**
+  `scripts/build-native-libs-linux.sh` builds them from their sources, for
+  Linux x86-64 with the GNU C library 2.34 or later when run on Ubuntu 22.04.
 
 ## 1.20.3 - 2026-12-26
 
