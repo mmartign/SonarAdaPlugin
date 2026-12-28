@@ -210,8 +210,12 @@ for library in "$output_dir"/*.so*; do
   name=$(basename "$library")
   component=$(component_of "$name") || fail "$name is not in this script's list of known libraries."
 
-  # -r also resolves the functions, and reports those no library defines.
-  report=$(env -u LD_LIBRARY_PATH -u LD_PRELOAD ldd -r "$library" 2>&1) || true
+  # -r also resolves the symbols, and reports those no library defines. That
+  # is for the library Java loads, which brings in all the others: alone,
+  # libgnarl does not name the libgnat it needs.
+  ldd_options=()
+  [[ "$name" != libadalang_jni.so ]] || ldd_options=(-r)
+  report=$(env -u LD_LIBRARY_PATH -u LD_PRELOAD ldd "${ldd_options[@]}" "$library" 2>&1) || true
   if grep -E 'not found|undefined symbol' <<< "$report" >&2; then
     fail "$name does not load."
   fi
