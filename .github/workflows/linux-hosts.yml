@@ -1,0 +1,92 @@
+name: Linux hosts
+
+# Checks that the native libraries native-libs-linux.yml built, and the
+# released AdaLang Analyzer, run on the oldest distributions to support.
+
+on:
+  workflow_dispatch:
+    inputs:
+      native_run:
+        description: Run of native-libs-linux.yml to check (default, the last that passed)
+  push:
+    paths:
+      - scripts/check-linux-host.sh
+      - .github/workflows/linux-hosts.yml
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  LIBADALANG_VERSION: 26.0.0-75276b8d-java21
+  LANGKIT_SUPPORT_VERSION: 26.0.0-1745168f-java21
+  CI_DEPS_RELEASE_TAG: ci-deps-libadalang-26.0.0-75276b8d-java21
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: registry.access.redhat.com/ubi9/ubi
+            install: dnf -y -q install java-21-openjdk-headless
+          - image: debian:12
+            install: >-
+              apt-get -qq update && apt-get -qq -y install libstdc++6
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download the native libraries and AdaLang Analyzer
+        env:
+          NATIVE_RUN: ${{ inputs.native_run }}
+        run: |
+          run=${NATIVE_RUN:-$(gh run list --workflow native-libs-linux.yml --status success -L 1 --json databaseId --jq '.[0].databaseId')}
+          echo "Native libraries of run $run"
+          mkdir -p check/analyzer
+          gh run download "$run" -n native-libs-linux-x86_64 -D check
+          tar -xzf check/native-libs-linux-x86_64.tar.gz -C check
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          gh release download "v$version" -R mmartign/AdaLang_Analyzer -p '*linux-x86_64.tar.gz' -O check/analyzer.tar.gz
+          tar -xzf check/analyzer.tar.gz -C check/analyzer --strip-components=1
+
+      # As in ci.yml.
+      - name: Install libadalang Java bindings
+        run: |
+          staging_dir=$(mktemp -d)
+          gh release download "$CI_DEPS_RELEASE_TAG" --dir "$staging_dir" \
+            --pattern "libadalang-*" --pattern "langkit_support-*"
+          repo=.m2/repository/com/adacore
+          mkdir -p "$repo/libadalang/$LIBADALANG_VERSION" "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION"
+          mv "$staging_dir"/libadalang-* "$repo/libadalang/$LIBADALANG_VERSION/"
+          mv "$staging_dir"/langkit_support-* "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION/"
+
+      - name: Compile the tests
+        run: |
+          mvn -B -q test-compile dependency:copy-dependencies -DoutputDirectory="$PWD/check/test/deps"
+          mvn -B -q dependency:copy -Dartifact=org.junit.platform:junit-platform-console-standalone:1.14.0 \
+            -DoutputDirectory="$PWD/check/junit"
+          mv check/junit/*.jar check/test/junit.jar
+          cp -R target/classes target/test-classes check/test/
+
+      # Debian 12 has no JDK 21 package: there, the runner's is used.
+      - name: Check on ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD:/work:ro" -v "$JAVA_HOME:/jdk:ro" "${{ matrix.image }}" sh -c '
+            { ${{ matrix.install }}; } >/tmp/install.log 2>&1 || { cat /tmp/install.log; exit 1; }
+            export PATH="$PATH:/jdk/bin"
+            java -version
+            cd /tmp && /work/scripts/check-linux-host.sh /work/check/native /work/check/analyzer /work/check/test \
+              /work/examples/adalang-analyzer-project/src/main.adb'
