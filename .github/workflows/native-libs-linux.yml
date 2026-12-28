@@ -1,0 +1,86 @@
+name: Linux native libraries
+
+# Builds the native Libadalang libraries for GNU/Linux x86-64 from their
+# sources, and runs every test of the plugin with them, those that ci.yml
+# leaves out included. The libraries are kept as a workflow artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build-native-libs-linux.sh
+      - .github/workflows/native-libs-linux.yml
+
+permissions:
+  contents: read
+
+env:
+  LIBADALANG_VERSION: 26.0.0-75276b8d-java21
+  LANGKIT_SUPPORT_VERSION: 26.0.0-1745168f-java21
+  CI_DEPS_RELEASE_TAG: ci-deps-libadalang-26.0.0-75276b8d-java21
+
+jobs:
+  build:
+    # The oldest supported Ubuntu runner, for the oldest C library the
+    # libraries then need (2.35).
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: alire-project/setup-alire@v4
+        with:
+          version: "2.1.0"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y libgmp-dev patchelf
+
+      # As in ci.yml.
+      - name: Install libadalang Java bindings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          staging_dir=$(mktemp -d)
+          gh release download "$CI_DEPS_RELEASE_TAG" --dir "$staging_dir" \
+            --pattern "libadalang-*" --pattern "langkit_support-*"
+          repo=.m2/repository/com/adacore
+          mkdir -p "$repo/libadalang/$LIBADALANG_VERSION" "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION"
+          mv "$staging_dir"/libadalang-* "$repo/libadalang/$LIBADALANG_VERSION/"
+          mv "$staging_dir"/langkit_support-* "$repo/langkit_support/$LANGKIT_SUPPORT_VERSION/"
+
+      - name: Build the plugin JAR
+        run: mvn -B -DskipTests package
+
+      - name: Build the native libraries
+        run: |
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          scripts/build-native-libs-linux.sh "target/sonar-ada-plugin-$version.jar" \
+            "$RUNNER_TEMP/native" "$RUNNER_TEMP/work"
+
+      # The build is moved away first, so that a library that still looked for
+      # another one there would not load.
+      - name: Run all the tests with them
+        run: |
+          mv "$RUNNER_TEMP/work" "$RUNNER_TEMP/work-moved"
+          mvn -B -DargLine="-Djava.library.path=$RUNNER_TEMP/native" test
+
+      # A tar file, as an artifact does not keep the files' permissions.
+      - name: Pack the libraries
+        run: tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/native-libs-linux-x86_64.tar.gz" native
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-libs-linux-x86_64
+          path: ${{ runner.temp }}/native-libs-linux-x86_64.tar.gz
+          if-no-files-found: error
